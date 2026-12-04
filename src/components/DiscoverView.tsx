@@ -3,6 +3,7 @@ import { ExternalLink, Search, UserCheck, UserPlus, X } from 'lucide-react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { PublicUser } from '../types/ecosystem';
+import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 type Scope = 'all' | 'people' | 'communities' | 'projects' | 'discussions' | 'events';
@@ -125,7 +126,7 @@ export const DiscoverView: React.FC = () => {
           ? 'Connection removed'
           : kind === 'follow'
             ? 'Following builder'
-            : 'Collaboration connection request sent'
+            : 'Collaboration request sent'
       );
       await refreshEcosystem();
     } catch (err: any) {
@@ -145,34 +146,33 @@ export const DiscoverView: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Header & Search Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+    <div className="space-y-12">
+      {/* Header Poster Band */}
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-6 relative">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">
-              Ecosystem Discovery Engine
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Search across people, skills, learning goals, communities, active projects, and preserved
-              knowledge.
+          <div className="space-y-3">
+            <EyebrowTag fill="white">Ecosystem Discovery</EyebrowTag>
+            <h1 className="poster-h2 text-[#25221c]">FIND BUILDERS &amp; LABS</h1>
+            <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[60ch]">
+              Search across technical skills, learning tracks, campus departments, verified
+              communities, and active prototypes.
             </p>
           </div>
-          <div className="text-xs text-slate-500 font-mono tabular-nums">
-            {filteredPeople.length} builders · {filteredCommunities.length} communities ·{' '}
+          <div className="text-[11px] uppercase tracking-[0.1em] font-mono tabular-nums text-[#25221c]/70">
+            {filteredPeople.length} builders · {filteredCommunities.length} hubs ·{' '}
             {filteredProjects.length} projects
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-8 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#25221c]/60 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search skills (e.g. ROS2, PyTorch, Figma), departments, communities, or projects..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+              placeholder="Search skills (ROS2, PyTorch, Figma), departments, or projects..."
+              className="poster-input w-full pl-11 pr-4"
             />
           </div>
           <div className="md:col-span-4">
@@ -180,7 +180,7 @@ export const DiscoverView: React.FC = () => {
               aria-label="Filter by category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-teal-700"
+              className="poster-input w-full px-4"
             >
               <option value="All">All Technology Categories</option>
               {ecosystem.categories.map((cat) => (
@@ -192,113 +192,123 @@ export const DiscoverView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-2">
           {scopes.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setScope(s.id)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer ${
                 scope === s.id
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#d5a236] text-[#25221c]'
+                  : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
               }`}
             >
               {s.label}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* People Section */}
+      {/* People Section (2-column asymmetric/editorial grid, never 3 equal cards) */}
       {(scope === 'all' || scope === 'people') && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              People &amp; Complementary Builders
-            </h2>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
+        <section className="space-y-6">
+          <div className="flex items-end justify-between border-b border-[var(--ink-divider)] pb-3">
+            <div>
+              <span className="poster-eyebrow text-[#e85d4a]">People</span>
+              <h2 className="poster-statement mt-1">COMPLEMENTARY BUILDERS</h2>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)]">
               {filteredPeople.length} matches
             </span>
           </div>
 
           {filteredPeople.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-              No builders match your current filter. Try clearing the search query or category.
+            <div className="border border-[var(--ink-border)] rounded-[12px] p-10 text-center space-y-3">
+              <p className="text-[14px] text-[var(--ink-muted)]">
+                No builders match your current filter. Clear the search bar or switch categories to
+                view all campus members.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setCategoryFilter('All');
+                }}
+                className="h-[40px] px-5 rounded-[100px] border border-[var(--ink-border)] text-[12px] uppercase tracking-[0.06em] font-semibold"
+              >
+                Reset filters
+              </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredPeople.map((person) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filteredPeople.map((person, idx) => {
                 const conn = person.connectionStatus;
                 return (
-                  <div
-                    key={person.id}
-                    className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
+                  <PosterReveal key={person.id} delay={Math.min(idx * 0.04, 0.24)}>
+                    <div className="border border-[var(--ink-border)] rounded-[12px] p-6 bg-[var(--bg-page)] flex flex-col justify-between gap-5 h-full">
+                      <div className="space-y-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setInspectedPerson(person)}
+                            className="flex items-center gap-3.5 text-left min-w-0 cursor-pointer"
+                          >
+                            <UserAvatar
+                              name={person.fullName}
+                              avatarUrl={person.avatarUrl}
+                              size="md"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-poster text-[24px] leading-none truncate">
+                                {person.fullName}
+                              </div>
+                              <div className="text-[11px] text-[var(--ink-caption)] mt-1 truncate">
+                                @{person.username} · {person.department} · {person.academicLevel}
+                              </div>
+                            </div>
+                          </button>
+                          {person.isDemo && (
+                            <StickerBadge color="gold" rotate={3}>
+                              Demo
+                            </StickerBadge>
+                          )}
+                        </div>
+
+                        <p className="text-[14px] text-[var(--ink-muted)] leading-[1.6] max-w-[58ch]">
+                          {person.bio}
+                        </p>
+
+                        <div className="pt-3 border-t border-[var(--ink-divider)] space-y-1.5 text-[13px]">
+                          <div>
+                            <span className="poster-eyebrow text-[#445ee9] mr-2">Knows</span>
+                            <span>{person.skills.join(' · ') || 'Unspecified'}</span>
+                          </div>
+                          <div>
+                            <span className="poster-eyebrow text-[#e85d4a] mr-2">Learning</span>
+                            <span>{person.learning.join(' · ') || 'Open exploration'}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--ink-divider)]">
                         <button
                           type="button"
                           onClick={() => setInspectedPerson(person)}
-                          className="flex items-center gap-3 text-left min-w-0"
+                          className="link-slide text-[12px] uppercase tracking-[0.08em] font-semibold cursor-pointer"
                         >
-                          <UserAvatar name={person.fullName} avatarUrl={person.avatarUrl} size="md" />
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-slate-900 truncate hover:text-teal-800">
-                              {person.fullName}
-                            </div>
-                            <div className="text-xs text-slate-500 truncate">
-                              @{person.username} · {person.academicLevel}
-                            </div>
-                          </div>
+                          View identity
                         </button>
-                        {person.isDemo && (
-                          <span className="text-[11px] text-slate-400 shrink-0">Demo</span>
-                        )}
-                      </div>
-
-                      <div className="text-xs text-slate-500">
-                        {person.department}
-                        {person.communities && person.communities.length > 0 && (
-                          <> · {person.communities.map((c) => c.name).slice(0, 2).join(', ')}</>
-                        )}
-                      </div>
-
-                      <p className="text-xs text-slate-700 leading-relaxed line-clamp-2">
-                        {person.bio}
-                      </p>
-
-                      <div className="pt-2 border-t border-slate-100 space-y-1 text-xs">
-                        <div className="text-slate-600">
-                          <span className="font-medium text-slate-800">Skills:</span>{' '}
-                          {person.skills.join(', ') || 'Unspecified'}
-                        </div>
-                        <div className="text-slate-600">
-                          <span className="font-medium text-slate-800">Learning:</span>{' '}
-                          {person.learning.join(', ') || 'Open exploration'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onClick={() => setInspectedPerson(person)}
-                        className="text-xs font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap"
-                      >
-                        View profile
-                      </button>
-                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           disabled={busyUserId === person.id}
                           onClick={() => handleConnect(person.id, 'connect')}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                          className={`h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                             conn?.status === 'accepted'
-                              ? 'bg-slate-100 text-slate-700'
+                              ? 'bg-[#eee1c0] text-[#25221c]'
                               : conn?.status === 'pending'
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : 'bg-teal-700 text-white hover:bg-teal-800'
+                                ? 'bg-[#d5a236] text-[#25221c]'
+                                : 'bg-[#1c1c1c] text-[#fefefe] hover:bg-[#d5a236] hover:text-[#25221c]'
                           }`}
                         >
                           {conn?.status === 'accepted' ? (
@@ -317,7 +327,7 @@ export const DiscoverView: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </PosterReveal>
                 );
               })}
             </div>
@@ -327,15 +337,18 @@ export const DiscoverView: React.FC = () => {
 
       {/* Communities */}
       {(scope === 'all' || scope === 'communities') && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-slate-900">Communities</h2>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
-              {filteredCommunities.length} matches
+        <section className="space-y-6">
+          <div className="flex items-end justify-between border-b border-[var(--ink-divider)] pb-3">
+            <div>
+              <span className="poster-eyebrow text-[#445ee9]">Collectives</span>
+              <h2 className="poster-statement mt-1">COMMUNITIES</h2>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)]">
+              {filteredCommunities.length} hubs
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredCommunities.map((c) => (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {filteredCommunities.map((c, idx) => (
               <button
                 key={c.id}
                 type="button"
@@ -343,15 +356,17 @@ export const DiscoverView: React.FC = () => {
                   setSelectedCommunityId(c.id);
                   setActiveTab('communities');
                 }}
-                className="bg-white border border-slate-200 rounded-xl p-5 text-left hover:border-teal-700 transition-colors space-y-2"
+                className={`${
+                  idx % 3 === 0 ? 'md:col-span-7 bg-[#eee1c0] text-[#25221c]' : 'md:col-span-5'
+                } border border-[var(--ink-border)] rounded-[12px] p-6 text-left hover:border-[#445ee9] transition-colors space-y-2.5 cursor-pointer`}
               >
-                <div className="text-xs text-slate-500">
+                <div className="text-[11px] uppercase tracking-[0.08em] font-bold text-[#e85d4a]">
                   {c.category} · {c.verificationStatus === 'verified' ? 'Verified' : 'Pending'}
                   {c.isDemo ? ' · Demo' : ''}
                 </div>
-                <div className="font-display text-base font-semibold text-slate-900">{c.name}</div>
-                <p className="text-xs text-slate-600 line-clamp-2">{c.description}</p>
-                <div className="text-xs font-mono tabular-nums text-slate-500 pt-1">
+                <div className="font-poster text-[28px] leading-none">{c.name}</div>
+                <p className="text-[14px] opacity-80 line-clamp-2 max-w-[56ch]">{c.description}</p>
+                <div className="text-[11px] font-mono tabular-nums opacity-70 pt-1">
                   {c.memberCount} members · {c.followerCount} followers
                 </div>
               </button>
@@ -362,16 +377,17 @@ export const DiscoverView: React.FC = () => {
 
       {/* Projects */}
       {(scope === 'all' || scope === 'projects') && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              Projects &amp; Collaborations
-            </h2>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
-              {filteredProjects.length} matches
+        <section className="space-y-6">
+          <div className="flex items-end justify-between border-b border-[var(--ink-divider)] pb-3">
+            <div>
+              <span className="poster-eyebrow text-[#e85d4a]">Prototypes</span>
+              <h2 className="poster-statement mt-1">PROJECTS &amp; BUILD TEAMS</h2>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)]">
+              {filteredProjects.length} projects
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredProjects.map((p) => (
               <button
                 key={p.id}
@@ -380,17 +396,17 @@ export const DiscoverView: React.FC = () => {
                   setSelectedProjectId(p.id);
                   setActiveTab('projects');
                 }}
-                className="bg-white border border-slate-200 rounded-xl p-5 text-left hover:border-teal-700 transition-colors space-y-2"
+                className="border border-[var(--ink-border)] rounded-[12px] p-6 text-left hover:bg-[#eee1c0] hover:text-[#25221c] transition-colors space-y-2 cursor-pointer"
               >
-                <div className="text-xs text-slate-500">
+                <div className="text-[11px] uppercase tracking-[0.08em] font-bold text-[#445ee9]">
                   {p.category} · {p.status}
-                  {p.seekingContributors ? ' · Seeking contributors' : ''}
+                  {p.seekingContributors ? ' · Recruiting' : ''}
                   {p.isDemo ? ' · Demo' : ''}
                 </div>
-                <div className="font-display text-base font-semibold text-slate-900">{p.name}</div>
-                <p className="text-xs text-slate-600 line-clamp-2">{p.description}</p>
-                <div className="text-xs text-teal-800 pt-1">
-                  Stack: {p.technologies.join(', ')}
+                <div className="font-poster text-[26px] leading-none">{p.name}</div>
+                <p className="text-[14px] opacity-80 line-clamp-2">{p.description}</p>
+                <div className="text-[12px] font-semibold pt-1">
+                  Stack: {p.technologies.join(' · ')}
                 </div>
               </button>
             ))}
@@ -398,25 +414,23 @@ export const DiscoverView: React.FC = () => {
         </section>
       )}
 
-      {/* Discussions & Events when scoped */}
+      {/* Discussions & Events */}
       {(scope === 'discussions' || (scope === 'all' && q)) && filteredPosts.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-display text-lg font-semibold text-slate-900">
-            Relevant Discussions
-          </h2>
-          <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+          <h2 className="poster-statement">RELEVANT DISCUSSIONS</h2>
+          <div className="border border-[var(--ink-border)] rounded-[12px] divide-y divide-[var(--ink-divider)]">
             {filteredPosts.map((post) => (
               <button
                 key={post.id}
                 type="button"
                 onClick={() => setActiveTab('exchange')}
-                className="w-full p-5 text-left hover:bg-slate-50 transition-colors space-y-1"
+                className="w-full p-5 text-left hover:bg-[#eee1c0] hover:text-[#25221c] transition-colors space-y-1 cursor-pointer"
               >
-                <div className="text-xs text-slate-500">
+                <div className="text-[11px] uppercase tracking-[0.08em] font-bold text-[#445ee9]">
                   {post.postType} · {post.category}
                 </div>
-                <div className="text-sm font-semibold text-slate-900">{post.title}</div>
-                <p className="text-xs text-slate-600 line-clamp-2">{post.body}</p>
+                <div className="font-poster text-[22px]">{post.title}</div>
+                <p className="text-[13px] opacity-80 line-clamp-2">{post.body}</p>
               </button>
             ))}
           </div>
@@ -425,22 +439,20 @@ export const DiscoverView: React.FC = () => {
 
       {(scope === 'events' || (scope === 'all' && q)) && filteredEvents.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-display text-lg font-semibold text-slate-900">
-            Events &amp; Opportunities
-          </h2>
+          <h2 className="poster-statement">EVENTS &amp; OPPORTUNITIES</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredEvents.map((ev) => (
               <button
                 key={ev.id}
                 type="button"
                 onClick={() => setActiveTab('events')}
-                className="bg-white border border-slate-200 rounded-xl p-5 text-left hover:border-teal-700 transition-colors space-y-1.5"
+                className="border border-[var(--ink-border)] rounded-[12px] p-5 text-left hover:bg-[#eee1c0] hover:text-[#25221c] transition-colors space-y-1.5 cursor-pointer"
               >
-                <div className="text-xs text-slate-500">
+                <div className="text-[11px] uppercase tracking-[0.08em] font-bold text-[#e85d4a]">
                   {ev.eventType} · {new Date(ev.startsAt).toLocaleDateString()}
                 </div>
-                <div className="text-sm font-semibold text-slate-900">{ev.title}</div>
-                <div className="text-xs text-slate-600">{ev.venue}</div>
+                <div className="font-poster text-[22px]">{ev.title}</div>
+                <div className="text-[12px] opacity-75">{ev.venue}</div>
               </button>
             ))}
           </div>
@@ -449,8 +461,8 @@ export const DiscoverView: React.FC = () => {
 
       {/* Inspected Person Modal */}
       {inspectedPerson && (
-        <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
+          <div className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <UserAvatar
@@ -459,10 +471,10 @@ export const DiscoverView: React.FC = () => {
                   size="lg"
                 />
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-poster text-[32px] leading-none">
                     {inspectedPerson.fullName}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[12px] text-[#25221c]/75 mt-1">
                     @{inspectedPerson.username} · {inspectedPerson.department} ·{' '}
                     {inspectedPerson.academicLevel}
                     {inspectedPerson.isDemo ? ' · Demo profile' : ''}
@@ -472,47 +484,37 @@ export const DiscoverView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setInspectedPerson(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700"
+                className="w-9 h-9 rounded-full border border-[#25221c] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-sm text-slate-700 leading-relaxed">{inspectedPerson.bio}</p>
+            <p className="text-[14px] text-[#25221c]/85 leading-[1.6]">{inspectedPerson.bio}</p>
 
-            <div className="border-t border-slate-200 pt-4 space-y-3 text-sm">
+            <div className="border-t border-[#25221c]/20 pt-4 space-y-3 text-[14px]">
               <div>
-                <div className="text-xs font-semibold text-slate-500">Technical Skills</div>
-                <div className="text-slate-900 mt-0.5">
-                  {inspectedPerson.skills.join(' · ') || 'None listed'}
-                </div>
+                <div className="poster-eyebrow text-[#445ee9]">Technical Skills</div>
+                <div className="mt-0.5">{inspectedPerson.skills.join(' · ') || 'None listed'}</div>
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500">Currently Learning</div>
-                <div className="text-slate-900 mt-0.5">
+                <div className="poster-eyebrow text-[#e85d4a]">Currently Learning</div>
+                <div className="mt-0.5">
                   {inspectedPerson.learning.join(' · ') || 'None listed'}
                 </div>
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-500">Areas of Interest</div>
-                <div className="text-slate-900 mt-0.5">
+                <div className="poster-eyebrow text-[#25221c]/70">Areas of Interest</div>
+                <div className="mt-0.5">
                   {inspectedPerson.interests.join(' · ') || 'None listed'}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-slate-500">Collaboration Interests</div>
-                <div className="text-slate-900 mt-0.5">
-                  {inspectedPerson.collaborationInterests.join(' · ') || 'Open to collaborations'}
                 </div>
               </div>
               {inspectedPerson.certifications.length > 0 && (
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">
-                    Certifications &amp; Achievements
-                  </div>
-                  <ul className="mt-1 space-y-1">
+                  <div className="poster-eyebrow text-[#25221c]/70">Certifications</div>
+                  <ul className="mt-1 space-y-1 text-[13px]">
                     {inspectedPerson.certifications.map((cert, idx) => (
-                      <li key={idx} className="text-xs text-slate-700">
+                      <li key={idx}>
                         {cert.title} — {cert.issuer} ({cert.year})
                       </li>
                     ))}
@@ -521,8 +523,8 @@ export const DiscoverView: React.FC = () => {
               )}
               {inspectedPerson.communities && inspectedPerson.communities.length > 0 && (
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">Communities Joined</div>
-                  <div className="flex flex-wrap gap-2 mt-1">
+                  <div className="poster-eyebrow text-[#25221c]/70">Communities Joined</div>
+                  <div className="flex flex-wrap gap-3 mt-1">
                     {inspectedPerson.communities.map((c) => (
                       <button
                         key={c.id}
@@ -532,7 +534,7 @@ export const DiscoverView: React.FC = () => {
                           setSelectedCommunityId(c.id);
                           setActiveTab('communities');
                         }}
-                        className="text-xs font-medium text-teal-700 hover:underline"
+                        className="link-slide text-[12px] font-semibold text-[#445ee9]"
                       >
                         {c.name}
                       </button>
@@ -541,7 +543,7 @@ export const DiscoverView: React.FC = () => {
                 </div>
               )}
               {Object.values(inspectedPerson.socialLinks || {}).some(Boolean) && (
-                <div className="flex flex-wrap gap-3 pt-1">
+                <div className="flex flex-wrap gap-4 pt-1">
                   {Object.entries(inspectedPerson.socialLinks).map(([key, url]) =>
                     url ? (
                       <a
@@ -549,7 +551,7 @@ export const DiscoverView: React.FC = () => {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline capitalize"
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#445ee9] hover:underline capitalize"
                       >
                         <span>{key}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -560,21 +562,21 @@ export const DiscoverView: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#25221c]/20">
               <button
                 type="button"
                 onClick={() => handleConnect(inspectedPerson.id, 'follow')}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="h-[44px] px-5 rounded-[100px] border-[1.5px] border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold"
               >
                 Follow
               </button>
-              <button
-                type="button"
+              <PosterButton
+                variant="primary"
                 onClick={() => handleConnect(inspectedPerson.id, 'connect')}
-                className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                className="!h-[48px] !px-6"
               >
-                Request Connection
-              </button>
+                Connect
+              </PosterButton>
             </div>
           </div>
         </div>

@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, FolderGit2, Plus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Plus, UserPlus, X } from 'lucide-react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { ProjectItem } from '../types/ecosystem';
+import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 export const ProjectsView: React.FC = () => {
@@ -36,7 +37,6 @@ export const ProjectsView: React.FC = () => {
   const [seekingContributors, setSeekingContributors] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  // Collaborate form
   const [roleRequested, setRoleRequested] = useState('');
   const [pitch, setPitch] = useState('');
 
@@ -95,7 +95,7 @@ export const ProjectsView: React.FC = () => {
       setTechRaw('');
       setSkillsRaw('');
       setRepoUrl('');
-      showToast('Project published to showcase');
+      showToast('Project published');
       await refreshEcosystem();
       setSelectedProjectId(created.id);
     } catch (err: any) {
@@ -116,7 +116,7 @@ export const ProjectsView: React.FC = () => {
       });
       setRoleRequested('');
       setPitch('');
-      showToast('Collaboration request sent to project owner');
+      showToast('Collaboration request sent');
       await refreshEcosystem();
     } catch (err: any) {
       showToast(err.message);
@@ -144,19 +144,19 @@ export const ProjectsView: React.FC = () => {
 
   if (activeProject) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-10">
         <button
           type="button"
           onClick={() => setSelectedProjectId(null)}
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="link-slide inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.08em] font-semibold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Project Showcase</span>
+          <span>Back to Showcase</span>
         </button>
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="border border-[#25221c] rounded-[12px] overflow-hidden bg-[#eee1c0] text-[#25221c]">
           {activeProject.mediaUrl && (
-            <div className="h-52 sm:h-64 bg-slate-900">
+            <div className="h-56 sm:h-72 bg-[#25221c] border-b border-[#25221c]">
               <img
                 src={activeProject.mediaUrl}
                 alt={activeProject.name}
@@ -166,27 +166,26 @@ export const ProjectsView: React.FC = () => {
             </div>
           )}
 
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="p-6 md:p-10 space-y-6">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="text-xs text-slate-500">
-                  {activeProject.category} ·{' '}
-                  <span className="font-medium text-teal-800">{activeProject.status}</span>
+              <div className="space-y-2">
+                <div className="text-[11px] uppercase tracking-[0.1em] font-bold">
+                  <span className="text-[#445ee9]">{activeProject.category}</span> ·{' '}
+                  <span>{activeProject.status}</span>
                   {activeProject.community ? ` · ${activeProject.community.name}` : ''}
-                  {activeProject.isDemo ? ' · Demonstration Data' : ''}
+                  {activeProject.isDemo ? ' · Demo' : ''}
                 </div>
-                <h1 className="font-display text-2xl font-bold text-slate-900">
-                  {activeProject.name}
-                </h1>
-                <p className="text-sm text-slate-600 max-w-3xl">{activeProject.description}</p>
+                <h1 className="poster-h2 text-[#25221c]">{activeProject.name}</h1>
+                <p className="text-[15px] text-[#25221c]/85 max-w-[60ch]">
+                  {activeProject.description}
+                </p>
               </div>
-
               {activeProject.repoUrl && (
                 <a
                   href={activeProject.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="h-[44px] px-5 rounded-[100px] border-[1.5px] border-[#25221c] bg-[#fefefe] text-[12px] uppercase font-semibold inline-flex items-center gap-1.5 shrink-0"
                 >
                   <span>Repository</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -194,47 +193,40 @@ export const ProjectsView: React.FC = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-[#25221c]/20">
               <div className="lg:col-span-7 space-y-5">
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                    Problem Statement
-                  </h2>
-                  <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                  <div className="poster-eyebrow text-[#e85d4a]">Problem Statement</div>
+                  <p className="text-[15px] leading-[1.6] text-[#25221c]/85 mt-1">
                     {activeProject.problemStatement}
                   </p>
                 </div>
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                    Proposed Solution
-                  </h2>
-                  <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                  <div className="poster-eyebrow text-[#445ee9]">Proposed Solution</div>
+                  <p className="text-[15px] leading-[1.6] text-[#25221c]/85 mt-1">
                     {activeProject.proposedSolution}
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#25221c]/20">
                   <div>
-                    <div className="text-xs font-semibold text-slate-500">Technologies Used</div>
-                    <div className="text-sm text-slate-900 mt-1">
+                    <div className="poster-eyebrow text-[#25221c]/70">Stack</div>
+                    <div className="text-[14px] font-semibold mt-1">
                       {activeProject.technologies.join(' · ') || 'Unspecified'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold text-slate-500">
-                      Collaboration Skills Needed
-                    </div>
-                    <div className="text-sm text-teal-800 font-medium mt-1">
+                    <div className="poster-eyebrow text-[#25221c]/70">Skills Needed</div>
+                    <div className="text-[14px] font-semibold text-[#445ee9] mt-1">
                       {activeProject.neededSkills.join(' · ') || 'Team complete'}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Team & Request Collaboration */}
-              <div className="lg:col-span-5 lg:border-l lg:border-slate-200 lg:pl-6 space-y-5">
+              <div className="lg:col-span-5 lg:border-l lg:border-[#25221c]/20 lg:pl-8 space-y-5">
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500">Project Team</h2>
-                  <div className="mt-2.5 space-y-2.5">
+                  <div className="poster-eyebrow text-[#25221c]/70">Build Team</div>
+                  <div className="mt-3 space-y-3">
                     {activeProject.owner && (
                       <div className="flex items-center gap-3">
                         <UserAvatar
@@ -243,10 +235,10 @@ export const ProjectsView: React.FC = () => {
                           size="sm"
                         />
                         <div>
-                          <div className="text-xs font-semibold text-slate-900">
+                          <div className="text-[13px] font-bold">
                             {activeProject.owner.fullName}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] opacity-75">
                             Owner · {activeProject.owner.department}
                           </div>
                         </div>
@@ -260,10 +252,8 @@ export const ProjectsView: React.FC = () => {
                           size="sm"
                         />
                         <div>
-                          <div className="text-xs font-semibold text-slate-900">
-                            {c.user?.fullName}
-                          </div>
-                          <div className="text-[11px] text-slate-500">{c.roleRequested}</div>
+                          <div className="text-[13px] font-bold">{c.user?.fullName}</div>
+                          <div className="text-[11px] opacity-75">{c.roleRequested}</div>
                         </div>
                       </div>
                     ))}
@@ -271,38 +261,30 @@ export const ProjectsView: React.FC = () => {
                 </div>
 
                 {activeProject.community && (
-                  <div className="pt-3 border-t border-slate-100">
-                    <div className="text-xs font-semibold text-slate-500">Associated Community</div>
+                  <div className="pt-3 border-t border-[#25221c]/20">
+                    <div className="poster-eyebrow text-[#25221c]/70">Incubated By</div>
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedCommunityId(activeProject.community!.id);
                         setActiveTab('communities');
                       }}
-                      className="text-xs font-semibold text-teal-700 hover:underline mt-1"
+                      className="link-slide text-[13px] font-bold text-[#445ee9] mt-1"
                     >
                       {activeProject.community.name} →
                     </button>
                   </div>
                 )}
 
-                {/* Request Collaboration Form for Non-Owners */}
                 {!activeProject.canManage && activeProject.seekingContributors && (
-                  <div className="pt-4 border-t border-slate-200 space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      Request to Collaborate
-                    </h3>
+                  <div className="pt-4 border-t border-[#25221c]/20 space-y-3">
+                    <h3 className="poster-statement text-[24px]">JOIN THIS BUILD</h3>
                     {activeProject.viewerCollaboration ? (
-                      <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                        Your application as{' '}
-                        <span className="font-semibold">
-                          {activeProject.viewerCollaboration.roleRequested}
-                        </span>{' '}
-                        is{' '}
-                        <span className="font-semibold capitalize">
+                      <div className="p-4 rounded-[12px] bg-[#d5a236] border border-[#25221c] text-[12px] font-semibold">
+                        Application as {activeProject.viewerCollaboration.roleRequested}:{' '}
+                        <span className="uppercase">
                           {activeProject.viewerCollaboration.status}
                         </span>
-                        .
                       </div>
                     ) : (
                       <form onSubmit={handleApplyCollaboration} className="space-y-2.5">
@@ -310,56 +292,54 @@ export const ProjectsView: React.FC = () => {
                           required
                           value={roleRequested}
                           onChange={(e) => setRoleRequested(e.target.value)}
-                          placeholder="Role you want to contribute (e.g. Frontend, Embedded)"
-                          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                          placeholder="Role (e.g. Frontend, Embedded C++)"
+                          className="poster-input w-full px-3"
                         />
                         <textarea
                           required
                           rows={2}
                           value={pitch}
                           onChange={(e) => setPitch(e.target.value)}
-                          placeholder="Briefly describe your relevant experience..."
-                          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                          placeholder="Describe how you can contribute..."
+                          className="poster-textarea w-full p-3"
                         />
-                        <button
+                        <PosterButton
                           type="submit"
+                          variant="primary"
                           disabled={submitting}
-                          className="w-full py-2 px-4 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center justify-center gap-1.5"
+                          className="w-full !h-[48px]"
                         >
-                          <UserPlus className="w-3.5 h-3.5" />
-                          <span>Submit Collaboration Request</span>
-                        </button>
+                          <UserPlus className="w-4 h-4" />
+                          <span>Send Collaboration Request</span>
+                        </PosterButton>
                       </form>
                     )}
                   </div>
                 )}
 
-                {/* Owner Review Queue */}
                 {activeProject.canManage && activeProject.pendingRequests.length > 0 && (
-                  <div className="pt-4 border-t border-slate-200 space-y-3">
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      Applicant Review ({activeProject.pendingRequests.length})
+                  <div className="pt-4 border-t border-[#25221c]/20 space-y-3">
+                    <h3 className="poster-statement text-[24px]">
+                      APPLICANTS ({activeProject.pendingRequests.length})
                     </h3>
                     <div className="space-y-3">
                       {activeProject.pendingRequests.map((req) => (
                         <div
                           key={req.id}
-                          className="p-3 rounded-lg border border-slate-200 space-y-2"
+                          className="p-4 rounded-[12px] bg-[#fefefe] border border-[#25221c] space-y-2"
                         >
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-slate-900">
-                              {req.user?.fullName}
-                            </span>
-                            <span className="text-teal-800 font-medium">{req.roleRequested}</span>
+                          <div className="flex items-center justify-between text-[12px] font-bold">
+                            <span>{req.user?.fullName}</span>
+                            <span className="text-[#445ee9]">{req.roleRequested}</span>
                           </div>
-                          <p className="text-xs text-slate-600">{req.pitch}</p>
+                          <p className="text-[12px] text-[#25221c]/80">{req.pitch}</p>
                           <div className="flex justify-end gap-2">
                             <button
                               type="button"
                               onClick={() =>
                                 handleReviewApplicant(activeProject.id, req.id, 'rejected')
                               }
-                              className="px-2.5 py-1 rounded border border-slate-200 text-xs"
+                              className="h-[34px] px-3 rounded-[100px] border border-[#25221c] text-[11px] uppercase font-semibold"
                             >
                               Decline
                             </button>
@@ -368,7 +348,7 @@ export const ProjectsView: React.FC = () => {
                               onClick={() =>
                                 handleReviewApplicant(activeProject.id, req.id, 'accepted')
                               }
-                              className="px-2.5 py-1 rounded bg-teal-700 text-white text-xs font-semibold"
+                              className="h-[34px] px-3 rounded-[100px] bg-[#1c1c1c] text-[#fefefe] text-[11px] uppercase font-semibold"
                             >
                               Accept
                             </button>
@@ -386,30 +366,28 @@ export const ProjectsView: React.FC = () => {
     );
   }
 
-  // Projects Grid
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">
-              Project Showcase &amp; Team Formation
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Discover student prototypes across faculties, inspect their stacks, and join open
-              build teams.
+    <div className="space-y-10">
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <EyebrowTag fill="white">Showcase &amp; Collaboration</EyebrowTag>
+            <h1 className="poster-h2 text-[#25221c]">STUDENT PROJECTS</h1>
+            <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[58ch]">
+              Inspect hardware prototypes, campus web tools, and ML research builds—and join teams
+              seeking your skills.
             </p>
           </div>
-          <button
-            type="button"
+          <PosterButton
+            variant="primary"
             onClick={() => {
               if (requireSignIn()) setCreateOpen(true);
             }}
-            className="px-4 py-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            className="!h-[48px] !px-6"
           >
             <Plus className="w-4 h-4" />
             <span>Showcase Project</span>
-          </button>
+          </PosterButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
@@ -417,13 +395,13 @@ export const ProjectsView: React.FC = () => {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search projects, technologies, or needed skills..."
-            className="md:col-span-5 px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-teal-700"
+            placeholder="Search projects, stacks, or open roles..."
+            className="poster-input md:col-span-5 px-4"
           />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="md:col-span-3 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+            className="poster-input md:col-span-3 px-3"
           >
             <option value="All">All Categories</option>
             {ecosystem.categories.map((c) => (
@@ -435,7 +413,7 @@ export const ProjectsView: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="md:col-span-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+            className="poster-input md:col-span-2 px-3"
           >
             <option value="All">All Statuses</option>
             <option value="Concept">Concept</option>
@@ -443,32 +421,28 @@ export const ProjectsView: React.FC = () => {
             <option value="Beta">Beta</option>
             <option value="Completed">Completed</option>
           </select>
-          <label className="md:col-span-2 flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+          <label className="md:col-span-2 flex items-center gap-2 text-[12px] uppercase tracking-[0.06em] font-semibold cursor-pointer">
             <input
               type="checkbox"
               checked={seekingOnly}
               onChange={(e) => setSeekingOnly(e.target.checked)}
             />
-            <span>Seeking team</span>
+            <span>Recruiting</span>
           </label>
         </div>
-      </div>
+      </section>
 
-      {filteredProjects.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-          <FolderGit2 className="w-8 h-8 text-slate-300 mx-auto" />
-          <p className="text-sm text-slate-600">No projects match your current filters.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredProjects.map((proj) => (
-            <div
-              key={proj.id}
-              className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between"
-            >
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        {filteredProjects.map((proj, idx) => (
+          <PosterReveal
+            key={proj.id}
+            delay={Math.min(idx * 0.05, 0.25)}
+            className={idx % 3 === 0 ? 'md:col-span-7' : 'md:col-span-5'}
+          >
+            <div className="border border-[var(--ink-border)] rounded-[12px] overflow-hidden bg-[var(--bg-page)] flex flex-col justify-between h-full">
               <div>
                 {proj.mediaUrl && (
-                  <div className="h-44 bg-slate-900">
+                  <div className="h-48 bg-[#25221c] border-b border-[var(--ink-border)]">
                     <img
                       src={proj.mediaUrl}
                       alt={proj.name}
@@ -477,203 +451,155 @@ export const ProjectsView: React.FC = () => {
                     />
                   </div>
                 )}
-                <div className="p-5 space-y-2.5">
-                  <div className="text-xs text-slate-500">
-                    {proj.category} · <span className="font-medium text-teal-800">{proj.status}</span>
-                    {proj.seekingContributors ? ' · Seeking contributors' : ''}
-                    {proj.isDemo ? ' · Demo' : ''}
+                <div className="p-6 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="poster-eyebrow text-[#445ee9]">
+                      {proj.category} · {proj.status}
+                    </span>
+                    {proj.seekingContributors && (
+                      <StickerBadge color="gold" rotate={2}>
+                        Recruiting
+                      </StickerBadge>
+                    )}
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedProjectId(proj.id)}
-                    className="text-left font-display text-lg font-semibold text-slate-900 hover:text-teal-800 transition-colors"
+                    className="text-left font-poster text-[28px] leading-[0.98] hover:text-[#445ee9] transition-colors cursor-pointer"
                   >
                     {proj.name}
                   </button>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  <p className="text-[14px] text-[var(--ink-muted)] leading-[1.6] line-clamp-2">
                     {proj.description}
                   </p>
-                  <div className="text-xs text-slate-500 pt-1">
-                    Stack: {proj.technologies.join(', ') || 'TBD'}
+                  <div className="text-[12px] font-semibold pt-1">
+                    Stack: {proj.technologies.join(' · ') || 'TBD'}
                   </div>
                   {proj.neededSkills.length > 0 && (
-                    <div className="text-xs text-teal-800 font-medium">
-                      Needs: {proj.neededSkills.join(', ')}
+                    <div className="text-[12px] font-semibold text-[#e85d4a]">
+                      Needs: {proj.neededSkills.join(' · ')}
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-mono tabular-nums">
-                  {proj.contributors.length + 1} team members
+              <div className="px-6 py-4 border-t border-[var(--ink-divider)] flex items-center justify-between text-[12px]">
+                <span className="font-mono tabular-nums text-[var(--ink-caption)]">
+                  {proj.contributors.length + 1} members{proj.isDemo ? ' · Demo' : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedProjectId(proj.id)}
-                  className="font-semibold text-teal-700 hover:text-teal-800"
+                  className="link-slide uppercase tracking-[0.08em] font-semibold cursor-pointer"
                 >
-                  Inspect &amp; Collaborate →
+                  Inspect &amp; Join →
                 </button>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          </PosterReveal>
+        ))}
+      </div>
 
       {/* Create Project Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateProject}
-            className="bg-white border border-slate-200 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+            className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-slate-900">
-                Showcase a Project
-              </h2>
+              <h2 className="poster-statement">SHOWCASE PROJECT</h2>
               <button type="button" onClick={() => setCreateOpen(false)}>
-                <X className="w-4 h-4 text-slate-500" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-
             <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Project Name
-                </label>
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Project name"
+                className="poster-input w-full px-3"
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
-                  >
-                    {ecosystem.categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Status</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
-                  >
-                    <option value="Concept">Concept</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Beta">Beta</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Associated Community (Optional)
-                </label>
                 <select
-                  value={communityId}
-                  onChange={(e) => setCommunityId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="poster-input w-full px-3"
                 >
-                  <option value="">Independent Project</option>
-                  {ecosystem.communities.map((c) => (
-                    <option key={c.id} value={c.id}>
+                  {ecosystem.categories.map((c) => (
+                    <option key={c.id} value={c.name}>
                       {c.name}
                     </option>
                   ))}
                 </select>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="poster-input w-full px-3"
+                >
+                  <option value="Concept">Concept</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Beta">Beta</option>
+                  <option value="Completed">Completed</option>
+                </select>
               </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Short Description
-                </label>
-                <textarea
-                  required
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Problem Statement
-                </label>
-                <textarea
-                  rows={2}
-                  value={problemStatement}
-                  onChange={(e) => setProblemStatement(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Proposed Solution
-                </label>
-                <textarea
-                  rows={2}
-                  value={proposedSolution}
-                  onChange={(e) => setProposedSolution(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
+              <select
+                value={communityId}
+                onChange={(e) => setCommunityId(e.target.value)}
+                className="poster-input w-full px-3"
+              >
+                <option value="">Independent Project</option>
+                {ecosystem.communities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                required
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Short summary"
+                className="poster-textarea w-full p-3"
+              />
+              <textarea
+                rows={2}
+                value={problemStatement}
+                onChange={(e) => setProblemStatement(e.target.value)}
+                placeholder="Problem statement"
+                className="poster-textarea w-full p-3"
+              />
+              <textarea
+                rows={2}
+                value={proposedSolution}
+                onChange={(e) => setProposedSolution(e.target.value)}
+                placeholder="Proposed solution"
+                className="poster-textarea w-full p-3"
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Technologies Used (comma separated)
-                  </label>
-                  <input
-                    value={techRaw}
-                    onChange={(e) => setTechRaw(e.target.value)}
-                    placeholder="React, PostgreSQL, Python"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Needed Skills (comma separated)
-                  </label>
-                  <input
-                    value={skillsRaw}
-                    onChange={(e) => setSkillsRaw(e.target.value)}
-                    placeholder="UI/UX Design, Embedded C++"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Repository URL (Optional)
-                </label>
                 <input
-                  type="url"
-                  value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  placeholder="https://github.com/..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                  value={techRaw}
+                  onChange={(e) => setTechRaw(e.target.value)}
+                  placeholder="Technologies (comma separated)"
+                  className="poster-input w-full px-3"
+                />
+                <input
+                  value={skillsRaw}
+                  onChange={(e) => setSkillsRaw(e.target.value)}
+                  placeholder="Needed skills (comma separated)"
+                  className="poster-input w-full px-3"
                 />
               </div>
-
-              <label className="flex items-center gap-2 text-xs text-slate-700">
+              <input
+                type="url"
+                value={repoUrl}
+                onChange={(e) => setRepoUrl(e.target.value)}
+                placeholder="Repository URL (optional)"
+                className="poster-input w-full px-3"
+              />
+              <label className="flex items-center gap-2 text-[13px]">
                 <input
                   type="checkbox"
                   checked={seekingContributors}
@@ -682,22 +608,22 @@ export const ProjectsView: React.FC = () => {
                 <span>Open to collaboration requests</span>
               </label>
             </div>
-
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
               >
                 Cancel
               </button>
-              <button
+              <PosterButton
                 type="submit"
+                variant="primary"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                className="!h-[44px] !px-6"
               >
                 {submitting ? 'Publishing...' : 'Publish Project'}
-              </button>
+              </PosterButton>
             </div>
           </form>
         </div>

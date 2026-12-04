@@ -6,12 +6,12 @@ import {
   Handshake,
   Plus,
   Settings2,
-  Users,
   X,
 } from 'lucide-react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { CommunityItem } from '../types/ecosystem';
+import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 export const CommunitiesView: React.FC = () => {
@@ -33,8 +33,8 @@ export const CommunitiesView: React.FC = () => {
   const [collabOpen, setCollabOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // Create Community Form
   const [newName, setNewName] = useState('');
   const [newCategory, setNewCategory] = useState('AI & Machine Learning');
   const [newDescription, setNewDescription] = useState('');
@@ -44,13 +44,11 @@ export const CommunitiesView: React.FC = () => {
   const [newWhatsapp, setNewWhatsapp] = useState('');
   const [newTelegram, setNewTelegram] = useState('');
 
-  // Joint Initiative Form
   const [partnerId, setPartnerId] = useState<number>(0);
   const [collabTitle, setCollabTitle] = useState('');
   const [collabType, setCollabType] = useState('Joint Workshop');
   const [collabDesc, setCollabDesc] = useState('');
 
-  // Edit Community Form
   const [editDesc, setEditDesc] = useState('');
   const [editMission, setEditMission] = useState('');
   const [editWhatsapp, setEditWhatsapp] = useState('');
@@ -95,7 +93,7 @@ export const CommunitiesView: React.FC = () => {
         action === 'leave'
           ? 'Left community'
           : action === 'toggle_follow'
-            ? 'Updated follow preference'
+            ? 'Follow preference updated'
             : 'Membership updated'
       );
       await refreshEcosystem();
@@ -124,6 +122,7 @@ export const CommunitiesView: React.FC = () => {
   const handleCreateCommunity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireSignIn()) return;
+    setFormError(null);
     setSubmitting(true);
     try {
       const created = await apiFetch<{ id: number }>('/api/communities', {
@@ -144,11 +143,11 @@ export const CommunitiesView: React.FC = () => {
       setNewMission('');
       setNewWhatsapp('');
       setNewTelegram('');
-      showToast('Community registered and submitted for verification');
+      showToast('Community registered for verification');
       await refreshEcosystem();
       setSelectedCommunityId(created.id);
     } catch (err: any) {
-      showToast(err.message);
+      setFormError(err.message || 'Check community name and description length and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -171,7 +170,7 @@ export const CommunitiesView: React.FC = () => {
       setCollabOpen(false);
       setCollabTitle('');
       setCollabDesc('');
-      showToast('Joint community initiative created');
+      showToast('Joint initiative created');
       await refreshEcosystem();
     } catch (err: any) {
       showToast(err.message);
@@ -217,7 +216,7 @@ export const CommunitiesView: React.FC = () => {
       setEditResourceTitle('');
       setEditResourceUrl('');
       setManageOpen(false);
-      showToast('Community profile updated');
+      showToast('Community profile saved');
       await refreshEcosystem();
     } catch (err: any) {
       showToast(err.message);
@@ -226,7 +225,6 @@ export const CommunitiesView: React.FC = () => {
     }
   };
 
-  // Dedicated Community Profile Workspace
   if (activeCommunity) {
     const commProjects = ecosystem.projects.filter((p) => p.communityId === activeCommunity.id);
     const commEvents = ecosystem.events.filter((e) => e.organizerCommunityId === activeCommunity.id);
@@ -234,59 +232,55 @@ export const CommunitiesView: React.FC = () => {
     const isPending = activeCommunity.viewerMembership?.status === 'pending';
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-10">
         <button
           type="button"
           onClick={() => setSelectedCommunityId(null)}
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="link-slide inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.08em] font-semibold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Community Directory</span>
+          <span>Back to Directory</span>
         </button>
 
-        {/* Community Banner & Identity */}
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          {activeCommunity.coverUrl ? (
-            <div className="h-48 sm:h-56 w-full bg-slate-900 relative">
+        {/* Community Poster Workspace */}
+        <div className="border border-[#25221c] rounded-[12px] overflow-hidden bg-[#eee1c0] text-[#25221c]">
+          {activeCommunity.coverUrl && (
+            <div className="h-52 sm:h-64 w-full bg-[#25221c] border-b border-[#25221c]">
               <img
                 src={activeCommunity.coverUrl}
                 alt={activeCommunity.name}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
             </div>
-          ) : (
-            <div className="h-28 w-full bg-gradient-to-r from-slate-800 to-teal-900" />
           )}
 
-          <div className="p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="p-6 md:p-10 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
               <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-xl bg-teal-800 text-white font-display font-bold text-lg flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-full bg-[#d5a236] border-[1.5px] border-[#25221c] text-[#25221c] font-poster text-[26px] flex items-center justify-center shrink-0">
                   {activeCommunity.logoInitials}
                 </div>
-                <div>
-                  <div className="text-xs text-slate-500">
-                    {activeCommunity.category} ·{' '}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] uppercase tracking-[0.1em] font-bold">
+                    <span className="text-[#445ee9]">{activeCommunity.category}</span> ·{' '}
                     <span
                       className={
                         activeCommunity.verificationStatus === 'verified'
-                          ? 'text-emerald-700 font-medium'
-                          : 'text-amber-700 font-medium'
+                          ? 'text-[#25221c]'
+                          : 'text-[#e85d4a]'
                       }
                     >
                       {activeCommunity.verificationStatus === 'verified'
                         ? 'Verified Community'
                         : 'Pending Verification'}
                     </span>
-                    {activeCommunity.isDemo ? ' · Demonstration Data' : ''}
+                    {activeCommunity.isDemo ? ' · Demo' : ''}
                   </div>
-                  <h1 className="font-display text-2xl font-bold text-slate-900 mt-1">
-                    {activeCommunity.name}
-                  </h1>
-                  <div className="text-xs font-mono tabular-nums text-slate-500 mt-1">
-                    {activeCommunity.memberCount} members · {activeCommunity.followerCount} followers
+                  <h1 className="poster-h2 text-[#25221c]">{activeCommunity.name}</h1>
+                  <div className="text-[12px] font-mono tabular-nums text-[#25221c]/75">
+                    {activeCommunity.memberCount} members · {activeCommunity.followerCount}{' '}
+                    followers
                   </div>
                 </div>
               </div>
@@ -297,7 +291,7 @@ export const CommunitiesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openManageModal(activeCommunity)}
-                      className="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                      className="h-[44px] px-4 rounded-[100px] border-[1.5px] border-[#25221c] bg-[#fefefe] text-[12px] uppercase tracking-[0.06em] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Settings2 className="w-3.5 h-3.5" />
                       <span>Manage</span>
@@ -311,7 +305,7 @@ export const CommunitiesView: React.FC = () => {
                         setPartnerId(firstOther?.id ?? 0);
                         setCollabOpen(true);
                       }}
-                      className="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                      className="h-[44px] px-4 rounded-[100px] border-[1.5px] border-[#25221c] bg-[#fefefe] text-[12px] uppercase tracking-[0.06em] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Handshake className="w-3.5 h-3.5" />
                       <span>Partner</span>
@@ -322,7 +316,7 @@ export const CommunitiesView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleMembership(activeCommunity.id, 'toggle_follow')}
-                  className="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="h-[44px] px-5 rounded-[100px] border-[1.5px] border-[#25221c] bg-[#fefefe] text-[12px] uppercase tracking-[0.06em] font-semibold cursor-pointer"
                 >
                   {activeCommunity.viewerMembership?.isFollowing ? 'Following' : 'Follow'}
                 </button>
@@ -331,62 +325,54 @@ export const CommunitiesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleMembership(activeCommunity.id, 'leave')}
-                    className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
+                    className="h-[44px] px-5 rounded-[100px] border-[1.5px] border-[#25221c] bg-[#fefefe] text-[#e85d4a] text-[12px] uppercase tracking-[0.06em] font-semibold cursor-pointer"
                   >
-                    Leave Community
+                    Leave
                   </button>
                 ) : isPending ? (
-                  <span className="px-4 py-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-medium">
+                  <StickerBadge color="gold" rotate={-2}>
                     Request Pending
-                  </span>
+                  </StickerBadge>
                 ) : (
-                  <button
-                    type="button"
+                  <PosterButton
+                    variant="primary"
                     onClick={() => handleMembership(activeCommunity.id, 'join')}
-                    className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                    className="!h-[44px] !px-6"
                   >
-                    {activeCommunity.requiresApproval ? 'Request Membership' : 'Join Community'}
-                  </button>
+                    {activeCommunity.requiresApproval ? 'Request Join' : 'Join'}
+                  </PosterButton>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4 border-t border-slate-200">
-              <div className="lg:col-span-2 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 border-t border-[#25221c]/20">
+              <div className="lg:col-span-7 space-y-5">
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                    About
-                  </h2>
-                  <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                  <div className="poster-eyebrow text-[#e85d4a]">About</div>
+                  <p className="text-[15px] leading-[1.6] text-[#25221c]/85 mt-1 max-w-[60ch]">
                     {activeCommunity.description}
                   </p>
                 </div>
                 {activeCommunity.mission && (
                   <div>
-                    <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                      Mission &amp; Objectives
-                    </h2>
-                    <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                    <div className="poster-eyebrow text-[#445ee9]">Mission &amp; Objectives</div>
+                    <p className="text-[15px] leading-[1.6] text-[#25221c]/85 mt-1 max-w-[60ch]">
                       {activeCommunity.mission}
                     </p>
                   </div>
                 )}
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                    Membership Requirements
-                  </h2>
-                  <p className="text-sm text-slate-700 mt-1">
+                  <div className="poster-eyebrow text-[#25221c]/70">Requirements</div>
+                  <p className="text-[14px] text-[#25221c]/85 mt-1">
                     {activeCommunity.membershipRequirements}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-4 lg:border-l lg:border-slate-200 lg:pl-6">
+              <div className="lg:col-span-5 lg:border-l lg:border-[#25221c]/20 lg:pl-8 space-y-5">
                 <div>
-                  <h2 className="text-xs font-semibold text-slate-500">
-                    Linked Communication Channels
-                  </h2>
-                  <div className="mt-2 space-y-1.5">
+                  <div className="poster-eyebrow text-[#25221c]/70">External Channels</div>
+                  <div className="mt-2 space-y-2">
                     {Object.entries(activeCommunity.externalLinks || {}).map(([channel, url]) =>
                       url ? (
                         <a
@@ -394,7 +380,7 @@ export const CommunitiesView: React.FC = () => {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between text-xs font-medium text-teal-700 hover:underline py-1"
+                          className="flex items-center justify-between text-[13px] font-semibold text-[#445ee9] hover:underline py-1"
                         >
                           <span className="capitalize">{channel} Channel</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -402,28 +388,28 @@ export const CommunitiesView: React.FC = () => {
                       ) : null
                     )}
                     {!Object.values(activeCommunity.externalLinks || {}).some(Boolean) && (
-                      <p className="text-xs text-slate-500">No external channels linked yet.</p>
+                      <p className="text-[13px] text-[#25221c]/65">No external links added.</p>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100">
-                  <h2 className="text-xs font-semibold text-slate-500">Learning Resources</h2>
-                  <div className="mt-2 space-y-2">
+                <div className="pt-4 border-t border-[#25221c]/20">
+                  <div className="poster-eyebrow text-[#25221c]/70">Learning Resources</div>
+                  <div className="mt-2 space-y-2.5">
                     {activeCommunity.learningResources.map((res, i) => (
                       <a
                         key={i}
                         href={res.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block text-xs text-slate-800 hover:text-teal-700"
+                        className="block text-[13px] hover:text-[#445ee9]"
                       >
-                        <div className="font-medium">{res.title}</div>
-                        <div className="text-[11px] text-slate-500">{res.type}</div>
+                        <div className="font-semibold">{res.title}</div>
+                        <div className="text-[11px] opacity-65">{res.type}</div>
                       </a>
                     ))}
                     {activeCommunity.learningResources.length === 0 && (
-                      <p className="text-xs text-slate-500">No shared resources yet.</p>
+                      <p className="text-[13px] text-[#25221c]/65">No shared resources yet.</p>
                     )}
                   </div>
                 </div>
@@ -432,13 +418,13 @@ export const CommunitiesView: React.FC = () => {
           </div>
         </div>
 
-        {/* Pending Approvals (Admin/Lead only) */}
+        {/* Pending Membership Requests */}
         {activeCommunity.canManage && activeCommunity.pendingRequests.length > 0 && (
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 className="font-display text-base font-semibold text-slate-900">
-              Pending Membership Requests ({activeCommunity.pendingRequests.length})
+          <section className="bg-[#d5a236] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 space-y-4">
+            <h2 className="poster-statement">
+              PENDING APPROVALS ({activeCommunity.pendingRequests.length})
             </h2>
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-[#25221c]/20">
               {activeCommunity.pendingRequests.map((req) => (
                 <div key={req.id} className="py-3 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -448,10 +434,8 @@ export const CommunitiesView: React.FC = () => {
                       size="sm"
                     />
                     <div>
-                      <div className="text-sm font-medium text-slate-900">
-                        {req.user?.fullName}
-                      </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-[14px] font-bold">{req.user?.fullName}</div>
+                      <div className="text-[11px] opacity-75">
                         {req.user?.department} · {req.user?.academicLevel}
                       </div>
                     </div>
@@ -460,14 +444,14 @@ export const CommunitiesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleMemberApproval(activeCommunity.id, req.id, 'rejected')}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="h-[36px] px-4 rounded-[100px] border border-[#25221c] bg-[#fefefe] text-[11px] uppercase font-semibold"
                     >
-                      Reject
+                      Decline
                     </button>
                     <button
                       type="button"
                       onClick={() => handleMemberApproval(activeCommunity.id, req.id, 'approved')}
-                      className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                      className="h-[36px] px-4 rounded-[100px] bg-[#1c1c1c] text-[#fefefe] text-[11px] uppercase font-semibold"
                     >
                       Approve
                     </button>
@@ -478,28 +462,22 @@ export const CommunitiesView: React.FC = () => {
           </section>
         )}
 
-        {/* Members, Collaborations, Projects, Events */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 className="font-display text-base font-semibold text-slate-900">
-              Leadership &amp; Members
-            </h2>
-            <div className="divide-y divide-slate-100">
+        {/* Members + Collaborations + Projects/Events */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-5 border border-[var(--ink-border)] rounded-[12px] p-6 space-y-4">
+            <h2 className="poster-statement">MEMBERS &amp; LEADS</h2>
+            <div className="divide-y divide-[var(--ink-divider)]">
               {activeCommunity.members.map((m) => (
-                <div key={m.id} className="py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <UserAvatar
-                      name={m.user?.fullName || 'Member'}
-                      avatarUrl={m.user?.avatarUrl}
-                      size="sm"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-900 truncate">
-                        {m.user?.fullName}
-                      </div>
-                      <div className="text-xs text-slate-500 truncate">
-                        {m.user?.department} · {m.role}
-                      </div>
+                <div key={m.id} className="py-3 flex items-center gap-3">
+                  <UserAvatar
+                    name={m.user?.fullName || 'Member'}
+                    avatarUrl={m.user?.avatarUrl}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold truncate">{m.user?.fullName}</div>
+                    <div className="text-[11px] text-[var(--ink-caption)] truncate">
+                      {m.user?.department} · {m.role}
                     </div>
                   </div>
                 </div>
@@ -508,34 +486,30 @@ export const CommunitiesView: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Cross-Community Collaborations
-              </h2>
+            <div className="border border-[var(--ink-border)] rounded-[12px] p-6 space-y-4">
+              <h2 className="poster-statement">INTER-COMMUNITY PARTNERSHIPS</h2>
               {activeCommunity.collaborations.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  No inter-community partnerships recorded yet.
+                <p className="text-[13px] text-[var(--ink-caption)]">
+                  No joint community initiatives yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-200">
+                <div className="divide-y divide-[var(--ink-divider)]">
                   {activeCommunity.collaborations.map((col) => (
                     <div key={col.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                      <div className="text-xs text-teal-800 font-medium">
+                      <div className="poster-eyebrow text-[#445ee9]">
                         {col.initiativeType} · {col.sourceName} × {col.targetName}
                       </div>
-                      <div className="text-sm font-semibold text-slate-900">{col.title}</div>
-                      <p className="text-xs text-slate-600">{col.description}</p>
+                      <div className="font-poster text-[22px]">{col.title}</div>
+                      <p className="text-[13px] text-[var(--ink-muted)]">{col.description}</p>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Community Projects &amp; Events
-              </h2>
-              <div className="space-y-3">
+            <div className="border border-[var(--ink-border)] rounded-[12px] p-6 space-y-4">
+              <h2 className="poster-statement">COMMUNITY PROJECTS &amp; EVENTS</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {commProjects.map((p) => (
                   <button
                     key={p.id}
@@ -544,10 +518,10 @@ export const CommunitiesView: React.FC = () => {
                       setSelectedProjectId(p.id);
                       setActiveTab('projects');
                     }}
-                    className="w-full text-left p-3 rounded-lg border border-slate-200 hover:border-teal-700 transition-colors"
+                    className="text-left p-4 rounded-[12px] border border-[var(--ink-border)] hover:bg-[#eee1c0] hover:text-[#25221c] transition-colors cursor-pointer"
                   >
-                    <div className="text-xs text-slate-500">Project · {p.status}</div>
-                    <div className="text-sm font-semibold text-slate-900">{p.name}</div>
+                    <div className="poster-eyebrow text-[#e85d4a]">Project · {p.status}</div>
+                    <div className="font-poster text-[20px] mt-1">{p.name}</div>
                   </button>
                 ))}
                 {commEvents.map((ev) => (
@@ -555,16 +529,18 @@ export const CommunitiesView: React.FC = () => {
                     key={ev.id}
                     type="button"
                     onClick={() => setActiveTab('events')}
-                    className="w-full text-left p-3 rounded-lg border border-slate-200 hover:border-teal-700 transition-colors"
+                    className="text-left p-4 rounded-[12px] border border-[var(--ink-border)] hover:bg-[#eee1c0] hover:text-[#25221c] transition-colors cursor-pointer"
                   >
-                    <div className="text-xs text-slate-500">
+                    <div className="poster-eyebrow text-[#445ee9]">
                       {ev.eventType} · {new Date(ev.startsAt).toLocaleDateString()}
                     </div>
-                    <div className="text-sm font-semibold text-slate-900">{ev.title}</div>
+                    <div className="font-poster text-[20px] mt-1">{ev.title}</div>
                   </button>
                 ))}
                 {commProjects.length === 0 && commEvents.length === 0 && (
-                  <p className="text-xs text-slate-500">No projects or events attached yet.</p>
+                  <p className="text-[13px] text-[var(--ink-caption)]">
+                    No projects or events attached yet.
+                  </p>
                 )}
               </div>
             </div>
@@ -573,193 +549,149 @@ export const CommunitiesView: React.FC = () => {
 
         {/* Partner Modal */}
         {collabOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
             <form
               onSubmit={handleProposeCollab}
-              className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4"
+              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-slate-900">
-                  Propose Community Partnership
-                </h2>
+                <h2 className="poster-statement">JOINT INITIATIVE</h2>
                 <button type="button" onClick={() => setCollabOpen(false)}>
-                  <X className="w-4 h-4 text-slate-500" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Partner Community
-                  </label>
-                  <select
-                    value={partnerId}
-                    onChange={(e) => setPartnerId(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  >
-                    {ecosystem.communities
-                      .filter((c) => c.id !== activeCommunity.id)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Initiative Type
-                  </label>
-                  <select
-                    value={collabType}
-                    onChange={(e) => setCollabType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  >
-                    <option value="Joint Workshop">Joint Workshop</option>
-                    <option value="Joint Hackathon">Joint Hackathon</option>
-                    <option value="Shared Project">Shared Project</option>
-                    <option value="Research Partnership">Research Partnership</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Initiative Title
-                  </label>
-                  <input
-                    required
-                    value={collabTitle}
-                    onChange={(e) => setCollabTitle(e.target.value)}
-                    placeholder="e.g. Gidan Kwano Embedded AI Workshop"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={collabDesc}
-                    onChange={(e) => setCollabDesc(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
+                <select
+                  value={partnerId}
+                  onChange={(e) => setPartnerId(Number(e.target.value))}
+                  className="poster-input w-full px-3"
+                >
+                  {ecosystem.communities
+                    .filter((c) => c.id !== activeCommunity.id)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+                <select
+                  value={collabType}
+                  onChange={(e) => setCollabType(e.target.value)}
+                  className="poster-input w-full px-3"
+                >
+                  <option value="Joint Workshop">Joint Workshop</option>
+                  <option value="Joint Hackathon">Joint Hackathon</option>
+                  <option value="Shared Project">Shared Project</option>
+                  <option value="Research Partnership">Research Partnership</option>
+                </select>
+                <input
+                  required
+                  value={collabTitle}
+                  onChange={(e) => setCollabTitle(e.target.value)}
+                  placeholder="Initiative title"
+                  className="poster-input w-full px-3"
+                />
+                <textarea
+                  rows={3}
+                  value={collabDesc}
+                  onChange={(e) => setCollabDesc(e.target.value)}
+                  placeholder="Describe the joint scope..."
+                  className="poster-textarea w-full p-3"
+                />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setCollabOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                  className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
                 >
                   Cancel
                 </button>
-                <button
+                <PosterButton
                   type="submit"
+                  variant="primary"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                  className="!h-[44px] !px-6"
                 >
-                  Establish Partnership
-                </button>
+                  Create Partnership
+                </PosterButton>
               </div>
             </form>
           </div>
         )}
 
-        {/* Manage Community Modal */}
+        {/* Manage Modal */}
         {manageOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
             <form
               onSubmit={handleSaveCommunity}
-              className="bg-white border border-slate-200 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-slate-900">
-                  Manage Community Profile
-                </h2>
+                <h2 className="poster-statement">UPDATE COMMUNITY</h2>
                 <button type="button" onClick={() => setManageOpen(false)}>
-                  <X className="w-4 h-4 text-slate-500" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={editDesc}
-                    onChange={(e) => setEditDesc(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Mission</label>
-                  <textarea
-                    rows={2}
-                    value={editMission}
-                    onChange={(e) => setEditMission(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
+                <textarea
+                  rows={3}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  className="poster-textarea w-full p-3"
+                />
+                <textarea
+                  rows={2}
+                  value={editMission}
+                  onChange={(e) => setEditMission(e.target.value)}
+                  className="poster-textarea w-full p-3"
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                      WhatsApp Group Link
-                    </label>
-                    <input
-                      type="url"
-                      value={editWhatsapp}
-                      onChange={(e) => setEditWhatsapp(e.target.value)}
-                      placeholder="https://chat.whatsapp.com/..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                      Telegram Channel Link
-                    </label>
-                    <input
-                      type="url"
-                      value={editTelegram}
-                      onChange={(e) => setEditTelegram(e.target.value)}
-                      placeholder="https://t.me/..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                    />
-                  </div>
-                </div>
-                <div className="pt-2 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-semibold text-slate-700">
-                    Add Learning Resource (Optional)
-                  </div>
                   <input
-                    value={editResourceTitle}
-                    onChange={(e) => setEditResourceTitle(e.target.value)}
-                    placeholder="Resource title"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                    type="url"
+                    value={editWhatsapp}
+                    onChange={(e) => setEditWhatsapp(e.target.value)}
+                    placeholder="WhatsApp URL"
+                    className="poster-input w-full px-3"
                   />
                   <input
                     type="url"
-                    value={editResourceUrl}
-                    onChange={(e) => setEditResourceUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                    value={editTelegram}
+                    onChange={(e) => setEditTelegram(e.target.value)}
+                    placeholder="Telegram URL"
+                    className="poster-input w-full px-3"
                   />
                 </div>
+                <input
+                  value={editResourceTitle}
+                  onChange={(e) => setEditResourceTitle(e.target.value)}
+                  placeholder="Add learning resource title (optional)"
+                  className="poster-input w-full px-3"
+                />
+                <input
+                  type="url"
+                  value={editResourceUrl}
+                  onChange={(e) => setEditResourceUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="poster-input w-full px-3"
+                />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setManageOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                  className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
                 >
                   Cancel
                 </button>
-                <button
+                <PosterButton
                   type="submit"
+                  variant="primary"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                  className="!h-[44px] !px-6"
                 >
-                  Save Changes
-                </button>
+                  Save changes
+                </PosterButton>
               </div>
             </form>
           </div>
@@ -768,30 +700,28 @@ export const CommunitiesView: React.FC = () => {
     );
   }
 
-  // Directory List View
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">
-              FUT Minna Technology Communities
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Verified student organizations, research collectives, and engineering circles unified in
-              one directory.
+    <div className="space-y-10">
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <EyebrowTag fill="white">Directory</EyebrowTag>
+            <h1 className="poster-h2 text-[#25221c]">FUT MINNA COMMUNITIES</h1>
+            <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[58ch]">
+              Verified student collectives, hardware labs, and research circles linked directly to
+              their active campus channels.
             </p>
           </div>
-          <button
-            type="button"
+          <PosterButton
+            variant="primary"
             onClick={() => {
               if (requireSignIn()) setCreateOpen(true);
             }}
-            className="px-4 py-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            className="!h-[48px] !px-6"
           >
             <Plus className="w-4 h-4" />
             <span>Register Community</span>
-          </button>
+          </PosterButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -799,13 +729,13 @@ export const CommunitiesView: React.FC = () => {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search communities by name or focus..."
-            className="md:col-span-5 px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-teal-700"
+            placeholder="Search communities..."
+            className="poster-input md:col-span-5 px-4"
           />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="md:col-span-3 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+            className="poster-input md:col-span-3 px-3"
           >
             <option value="All">All Categories</option>
             {ecosystem.categories.map((cat) => (
@@ -814,7 +744,7 @@ export const CommunitiesView: React.FC = () => {
               </option>
             ))}
           </select>
-          <div className="md:col-span-4 flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="md:col-span-4 flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -827,8 +757,8 @@ export const CommunitiesView: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilterMode(tab.id)}
-                className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                  filterMode === tab.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                className={`h-[40px] px-3.5 rounded-[100px] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer ${
+                  filterMode === tab.id ? 'bg-[#d5a236] text-[#25221c]' : 'bg-[#fefefe] text-[#25221c]'
                 }`}
               >
                 {tab.label}
@@ -836,23 +766,20 @@ export const CommunitiesView: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {filteredCommunities.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-          <Users className="w-8 h-8 text-slate-300 mx-auto" />
-          <p className="text-sm text-slate-600">No communities match your current filters.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCommunities.map((comm) => (
-            <div
-              key={comm.id}
-              className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between"
-            >
+      {/* 2-Column Zig-Zag Bento Directory */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        {filteredCommunities.map((comm, idx) => (
+          <PosterReveal
+            key={comm.id}
+            delay={Math.min(idx * 0.05, 0.25)}
+            className={idx % 4 === 0 || idx % 4 === 3 ? 'md:col-span-7' : 'md:col-span-5'}
+          >
+            <div className="border border-[var(--ink-border)] rounded-[12px] overflow-hidden bg-[var(--bg-page)] flex flex-col justify-between h-full">
               <div>
                 {comm.coverUrl ? (
-                  <div className="h-36 bg-slate-900">
+                  <div className="h-44 bg-[#25221c] border-b border-[var(--ink-border)]">
                     <img
                       src={comm.coverUrl}
                       alt={comm.name}
@@ -861,25 +788,25 @@ export const CommunitiesView: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <div className="h-24 bg-gradient-to-br from-slate-800 to-teal-900 flex items-center px-5">
-                    <span className="font-display text-xl font-bold text-white/90">
+                  <div className="h-24 bg-[#eee1c0] border-b border-[#25221c] flex items-center px-6">
+                    <span className="font-poster text-[32px] text-[#25221c]">
                       {comm.logoInitials}
                     </span>
                   </div>
                 )}
 
-                <div className="p-5 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="truncate">{comm.category}</span>
+                <div className="p-6 space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.08em] font-bold">
+                    <span className="text-[#445ee9] truncate">{comm.category}</span>
                     <span
-                      className={`inline-flex items-center gap-1 shrink-0 font-medium ${
+                      className={`inline-flex items-center gap-1 shrink-0 ${
                         comm.verificationStatus === 'verified'
-                          ? 'text-emerald-700'
-                          : 'text-amber-700'
+                          ? 'text-[var(--ink)]'
+                          : 'text-[#e85d4a]'
                       }`}
                     >
                       {comm.verificationStatus === 'verified' && (
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#d5a236]" />
                       )}
                       {comm.verificationStatus === 'verified' ? 'Verified' : 'Pending'}
                     </span>
@@ -888,148 +815,121 @@ export const CommunitiesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedCommunityId(comm.id)}
-                    className="text-left font-display text-lg font-semibold text-slate-900 hover:text-teal-800 transition-colors"
+                    className="text-left font-poster text-[28px] leading-[0.98] hover:text-[#445ee9] transition-colors cursor-pointer"
                   >
                     {comm.name}
                   </button>
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                  <p className="text-[14px] text-[var(--ink-muted)] leading-[1.6] line-clamp-3">
                     {comm.description}
                   </p>
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span className="text-xs font-mono tabular-nums text-slate-500">
+              <div className="px-6 py-4 border-t border-[var(--ink-divider)] flex items-center justify-between gap-3">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)]">
                   {comm.memberCount} members{comm.isDemo ? ' · Demo' : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedCommunityId(comm.id)}
-                  className="text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap"
+                  className="link-slide text-[12px] uppercase tracking-[0.08em] font-semibold cursor-pointer"
                 >
                   Open workspace →
                 </button>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          </PosterReveal>
+        ))}
+      </div>
 
       {/* Register Community Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateCommunity}
-            className="bg-white border border-slate-200 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+            className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
+              formError ? 'animate-error-shake' : ''
+            }`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-lg font-semibold text-slate-900">
-                  Register a Technology Community
-                </h2>
-                <p className="text-xs text-slate-500">
-                  New listings enter platform verification so students know authentic communities.
-                </p>
+                <span className="poster-eyebrow text-[#e85d4a]">Directory Submission</span>
+                <h2 className="poster-statement mt-1">REGISTER COMMUNITY</h2>
               </div>
               <button type="button" onClick={() => setCreateOpen(false)}>
-                <X className="w-4 h-4 text-slate-500" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
+            {formError && (
+              <div className="p-3 rounded-[12px] bg-[#e85d4a] text-[#fefefe] text-[12px] font-semibold">
+                {formError}
+              </div>
+            )}
+
             <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Community Name
-                </label>
-                <input
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. FUT Minna Cloud & DevOps Circle"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
-                >
-                  {ecosystem.categories.map((cat) => (
-                    <option key={cat.id} value={cat.name}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Description
-                </label>
-                <textarea
-                  required
-                  rows={3}
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  placeholder="Describe what your community focuses on and how students participate..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Mission &amp; Objectives
-                </label>
-                <textarea
-                  rows={2}
-                  value={newMission}
-                  onChange={(e) => setNewMission(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Membership Requirements
-                </label>
-                <input
-                  value={newRequirements}
-                  onChange={(e) => setNewRequirements(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-              <label className="flex items-center gap-2 text-xs text-slate-700">
+              <input
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Community name (min 3 characters)"
+                className="poster-input w-full px-3"
+              />
+              <select
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                className="poster-input w-full px-3"
+              >
+                {ecosystem.categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                required
+                rows={3}
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+                placeholder="Describe focus, activities, and student membership (min 15 characters)..."
+                className="poster-textarea w-full p-3"
+              />
+              <textarea
+                rows={2}
+                value={newMission}
+                onChange={(e) => setNewMission(e.target.value)}
+                placeholder="Mission and objectives (optional)"
+                className="poster-textarea w-full p-3"
+              />
+              <input
+                value={newRequirements}
+                onChange={(e) => setNewRequirements(e.target.value)}
+                placeholder="Membership requirements"
+                className="poster-input w-full px-3"
+              />
+              <label className="flex items-center gap-2 text-[13px]">
                 <input
                   type="checkbox"
                   checked={newRequiresApproval}
                   onChange={(e) => setNewRequiresApproval(e.target.checked)}
                 />
-                <span>Require admin approval before new members join</span>
+                <span>Require lead approval before members join</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    WhatsApp Link (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    value={newWhatsapp}
-                    onChange={(e) => setNewWhatsapp(e.target.value)}
-                    placeholder="https://chat.whatsapp.com/..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Telegram Link (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    value={newTelegram}
-                    onChange={(e) => setNewTelegram(e.target.value)}
-                    placeholder="https://t.me/..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  />
-                </div>
+                <input
+                  type="url"
+                  value={newWhatsapp}
+                  onChange={(e) => setNewWhatsapp(e.target.value)}
+                  placeholder="WhatsApp invite URL"
+                  className="poster-input w-full px-3"
+                />
+                <input
+                  type="url"
+                  value={newTelegram}
+                  onChange={(e) => setNewTelegram(e.target.value)}
+                  placeholder="Telegram channel URL"
+                  className="poster-input w-full px-3"
+                />
               </div>
             </div>
 
@@ -1037,17 +937,18 @@ export const CommunitiesView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
               >
                 Cancel
               </button>
-              <button
+              <PosterButton
                 type="submit"
+                variant="primary"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                className="!h-[44px] !px-6"
               >
-                {submitting ? 'Submitting...' : 'Register Community'}
-              </button>
+                {submitting ? 'Saving...' : 'Publish Listing'}
+              </PosterButton>
             </div>
           </form>
         </div>

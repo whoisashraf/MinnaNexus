@@ -3,6 +3,7 @@ import { Plus, Save, Trash2 } from 'lucide-react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { CertificationItem, NotificationPrefs } from '../types/ecosystem';
+import { EyebrowTag, PosterButton, StickerBadge } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 export const ProfileView: React.FC = () => {
@@ -66,21 +67,18 @@ export const ProfileView: React.FC = () => {
 
   if (!viewer) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 max-w-2xl mx-auto text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold text-slate-900">
-          Your FUT Minna Technology Identity
-        </h1>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Sign in with Google to customize your profile—share what you know, what you are learning,
-          projects you are building, and how peers can collaborate with you.
+      <div className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-10 md:p-14 max-w-2xl mx-auto text-center space-y-5">
+        <EyebrowTag fill="white">Builder Identity</EyebrowTag>
+        <h1 className="poster-h2 text-[#25221c]">YOUR TECH IDENTITY</h1>
+        <p className="text-[15px] text-[#25221c]/80 leading-[1.6] max-w-[48ch] mx-auto">
+          Sign in with Google to customize your profile—share what you build, what you are learning,
+          and how peers across FUT Minna can collaborate with you.
         </p>
-        <button
-          type="button"
-          onClick={signInWithGoogle}
-          className="px-5 py-2.5 rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800"
-        >
-          Sign in with Google
-        </button>
+        <div className="pt-2 flex justify-center">
+          <PosterButton variant="primary" onClick={signInWithGoogle}>
+            <span>Sign in with Google</span>
+          </PosterButton>
+        </div>
       </div>
     );
   }
@@ -144,34 +142,36 @@ export const ProfileView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+    <div className="space-y-10">
+      {/* Identity Header Poster Band */}
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <UserAvatar name={viewer.fullName} avatarUrl={viewer.avatarUrl} size="xl" />
-          <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">{viewer.fullName}</h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              @{viewer.username} · {viewer.department} · {viewer.academicLevel} ·{' '}
-              <span className="capitalize">{viewer.role.replace('_', ' ')}</span>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <EyebrowTag fill="white">@{viewer.username}</EyebrowTag>
+              <StickerBadge color="gold" rotate={-2}>
+                {viewer.role.replace('_', ' ')}
+              </StickerBadge>
+            </div>
+            <h1 className="poster-h2 text-[#25221c]">{viewer.fullName}</h1>
+            <p className="text-[13px] text-[#25221c]/80 font-medium">
+              {viewer.department} · {viewer.academicLevel} · {viewer.email}
             </p>
-            <p className="text-xs text-slate-500 mt-1">{viewer.email}</p>
           </div>
         </div>
-        <div className="text-xs font-mono tabular-nums text-slate-600">
-          {myCommunities.length} communities · {myProjects.length} projects
+        <div className="px-5 py-3 rounded-[12px] border border-[#25221c] bg-[#d5a236] text-[#25221c] text-[12px] font-mono tabular-nums font-bold uppercase tracking-[0.06em] shrink-0">
+          {myCommunities.length} hubs · {myProjects.length} projects
         </div>
-      </div>
+      </section>
 
       {/* Incoming Connection Requests */}
       {ecosystem.incomingConnections.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            Incoming Connection Requests
-          </h2>
-          <div className="divide-y divide-slate-200">
+        <section className="bg-[#d5a236] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 space-y-4">
+          <div className="poster-eyebrow text-[#25221c]">Incoming Requests</div>
+          <div className="divide-y divide-[#25221c]/20">
             {ecosystem.incomingConnections.map((req) => (
-              <div key={req.id} className="py-3 flex items-center justify-between gap-4">
+              <div key={req.id} className="py-3.5 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <UserAvatar
                     name={req.requester?.fullName || 'Builder'}
@@ -179,10 +179,8 @@ export const ProfileView: React.FC = () => {
                     size="sm"
                   />
                   <div>
-                    <div className="text-sm font-medium text-slate-900">
-                      {req.requester?.fullName}
-                    </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-[14px] font-bold">{req.requester?.fullName}</div>
+                    <div className="text-[12px] text-[#25221c]/75">
                       {req.requester?.department} · {req.requester?.academicLevel}
                     </div>
                   </div>
@@ -191,14 +189,14 @@ export const ProfileView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleConnectionResponse(req.id, 'rejected')}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"
+                    className="h-[36px] px-4 rounded-[100px] border border-[#25221c] bg-[#fefefe] text-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer"
                   >
                     Decline
                   </button>
                   <button
                     type="button"
                     onClick={() => handleConnectionResponse(req.id, 'accepted')}
-                    className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold"
+                    className="h-[36px] px-4 rounded-[100px] bg-[#1c1c1c] text-[#fefefe] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer"
                   >
                     Accept
                   </button>
@@ -213,57 +211,58 @@ export const ProfileView: React.FC = () => {
         {/* Editable Profile Form */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+          className="lg:col-span-8 border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 md:p-8 space-y-6"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              Edit Technology Identity
-            </h2>
-            <button
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ink-divider)] pb-5">
+            <div>
+              <span className="poster-eyebrow text-[#445ee9]">Profile Settings</span>
+              <h2 className="poster-statement text-[28px] mt-1">EDIT IDENTITY</h2>
+            </div>
+            <PosterButton
               type="submit"
+              variant="primary"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center gap-1.5"
+              showArrow={false}
+              className="!h-[46px] !px-6"
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>{saving ? 'Saving...' : 'Save Profile'}</span>
-            </button>
+              <Save className="w-4 h-4" />
+              <span>{saving ? 'Saving...' : 'Save changes'}</span>
+            </PosterButton>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+              <label className="block poster-eyebrow mb-1.5">Full Name</label>
               <input
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Username</label>
+              <label className="block poster-eyebrow mb-1.5">Username</label>
               <input
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Department</label>
+              <label className="block poster-eyebrow mb-1.5">Department</label>
               <input
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Academic Level
-              </label>
+              <label className="block poster-eyebrow mb-1.5">Academic Level</label>
               <select
                 value={academicLevel}
                 onChange={(e) => setAcademicLevel(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+                className="poster-input w-full px-3.5"
               >
                 <option value="100 Level">100 Level</option>
                 <option value="200 Level">200 Level</option>
@@ -278,113 +277,111 @@ export const ProfileView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Short Biography</label>
+            <label className="block poster-eyebrow mb-1.5">Short Biography</label>
             <textarea
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+              className="poster-textarea w-full p-3.5"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block poster-eyebrow mb-1.5">
                 Technical Skills (comma separated)
               </label>
               <input
                 value={skillsText}
                 onChange={(e) => setSkillsText(e.target.value)}
                 placeholder="TypeScript, Python, STM32..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block poster-eyebrow mb-1.5">
                 Currently Learning (comma separated)
               </label>
               <input
                 value={learningText}
                 onChange={(e) => setLearningText(e.target.value)}
                 placeholder="Rust, Kubernetes, PyTorch..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block poster-eyebrow mb-1.5">
                 Areas of Interest (comma separated)
               </label>
               <input
                 value={interestsText}
                 onChange={(e) => setInterestsText(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block poster-eyebrow mb-1.5">
                 Collaboration Interests (comma separated)
               </label>
               <input
                 value={collabText}
                 onChange={(e) => setCollabText(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[var(--ink-divider)]">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">GitHub URL</label>
+              <label className="block poster-eyebrow mb-1.5">GitHub URL</label>
               <input
                 type="url"
                 value={github}
                 onChange={(e) => setGithub(e.target.value)}
                 placeholder="https://github.com/..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">LinkedIn URL</label>
+              <label className="block poster-eyebrow mb-1.5">LinkedIn URL</label>
               <input
                 type="url"
                 value={linkedin}
                 onChange={(e) => setLinkedin(e.target.value)}
                 placeholder="https://linkedin.com/in/..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Portfolio URL</label>
+              <label className="block poster-eyebrow mb-1.5">Portfolio URL</label>
               <input
                 type="url"
                 value={portfolio}
                 onChange={(e) => setPortfolio(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                className="poster-input w-full px-3.5"
               />
             </div>
           </div>
 
           {/* Certifications */}
-          <div className="pt-3 border-t border-slate-200 space-y-3">
-            <div className="text-xs font-semibold text-slate-700">
-              Certifications &amp; Achievements
-            </div>
+          <div className="pt-4 border-t border-[var(--ink-divider)] space-y-3">
+            <div className="poster-eyebrow text-[#445ee9]">Certifications &amp; Achievements</div>
             {certs.map((c, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200"
+                className="flex items-center justify-between text-[13px] bg-[#eee1c0] text-[#25221c] px-4 py-2.5 rounded-[12px] border border-[#25221c]"
               >
                 <span>
-                  <span className="font-medium text-slate-900">{c.title}</span> — {c.issuer} (
-                  {c.year})
+                  <span className="font-bold">{c.title}</span> — {c.issuer} ({c.year})
                 </span>
                 <button
                   type="button"
                   onClick={() => setCerts(certs.filter((_, i) => i !== idx))}
-                  className="text-slate-400 hover:text-red-600"
+                  className="text-[#25221c]/60 hover:text-[#e85d4a] cursor-pointer"
+                  aria-label="Remove certification"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
@@ -393,19 +390,19 @@ export const ProfileView: React.FC = () => {
                 value={certTitle}
                 onChange={(e) => setCertTitle(e.target.value)}
                 placeholder="Certification or award"
-                className="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                className="sm:col-span-5 poster-input px-3.5 !h-[42px]"
               />
               <input
                 value={certIssuer}
                 onChange={(e) => setCertIssuer(e.target.value)}
                 placeholder="Issuer"
-                className="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                className="sm:col-span-4 poster-input px-3.5 !h-[42px]"
               />
               <input
                 value={certYear}
                 onChange={(e) => setCertYear(e.target.value)}
                 placeholder="Year"
-                className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                className="sm:col-span-2 poster-input px-3.5 !h-[42px]"
               />
               <button
                 type="button"
@@ -418,18 +415,18 @@ export const ProfileView: React.FC = () => {
                   setCertTitle('');
                   setCertIssuer('');
                 }}
-                className="sm:col-span-1 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 py-2"
+                className="sm:col-span-1 h-[42px] flex items-center justify-center rounded-[12px] border border-[#25221c] bg-[#d5a236] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe] cursor-pointer transition-colors"
                 aria-label="Add certification"
               >
-                <Plus className="w-4 h-4 text-slate-700" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Notification Preferences */}
-          <div className="pt-3 border-t border-slate-200 space-y-2">
-            <div className="text-xs font-semibold text-slate-700">Notification Preferences</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+          <div className="pt-4 border-t border-[var(--ink-divider)] space-y-3">
+            <div className="poster-eyebrow text-[#445ee9]">Notification Preferences</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[13px]">
               {(
                 [
                   ['approvals', 'Membership approvals'],
@@ -439,11 +436,12 @@ export const ProfileView: React.FC = () => {
                   ['events', 'Event reminders'],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-2">
+                <label key={key} className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={prefs[key]}
                     onChange={(e) => setPrefs({ ...prefs, [key]: e.target.checked })}
+                    className="w-4 h-4 accent-[#25221c]"
                   />
                   <span>{label}</span>
                 </label>
@@ -454,16 +452,17 @@ export const ProfileView: React.FC = () => {
 
         {/* Right Column: Affiliations */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <h2 className="font-display text-base font-semibold text-slate-900">
-              Communities Joined
-            </h2>
+          <div className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 space-y-4">
+            <div>
+              <span className="poster-eyebrow text-[#e85d4a]">Affiliations</span>
+              <h2 className="poster-statement text-[24px] mt-1">COMMUNITIES JOINED</h2>
+            </div>
             {myCommunities.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                You haven&apos;t joined any communities yet. Explore the directory to join one.
+              <p className="text-[13px] text-[#25221c]/75">
+                No joined communities yet. Explore the directory to request membership.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#25221c]/15">
                 {myCommunities.map((c) => (
                   <button
                     key={c.id}
@@ -472,24 +471,31 @@ export const ProfileView: React.FC = () => {
                       setSelectedCommunityId(c.id);
                       setActiveTab('communities');
                     }}
-                    className="w-full py-2.5 text-left hover:text-teal-700"
+                    className="w-full py-3 text-left group cursor-pointer"
                   >
-                    <div className="text-sm font-medium text-slate-900">{c.name}</div>
-                    <div className="text-xs text-slate-500">{c.category}</div>
+                    <div className="text-[14px] font-bold group-hover:text-[#445ee9] transition-colors">
+                      {c.name}
+                    </div>
+                    <div className="text-[11px] uppercase tracking-[0.06em] text-[#25221c]/65 mt-0.5">
+                      {c.category}
+                    </div>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <h2 className="font-display text-base font-semibold text-slate-900">Your Projects</h2>
+          <div className="border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 space-y-4">
+            <div>
+              <span className="poster-eyebrow text-[#445ee9]">Contributions</span>
+              <h2 className="poster-statement text-[24px] mt-1">YOUR PROJECTS</h2>
+            </div>
             {myProjects.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                No projects yet. Showcase a project or request to collaborate on one.
+              <p className="text-[13px] text-[var(--ink-muted)]">
+                No active builds yet. Showcase a project or request to join an open team.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[var(--ink-divider)]">
                 {myProjects.map((p) => (
                   <button
                     key={p.id}
@@ -498,10 +504,14 @@ export const ProfileView: React.FC = () => {
                       setSelectedProjectId(p.id);
                       setActiveTab('projects');
                     }}
-                    className="w-full py-2.5 text-left hover:text-teal-700"
+                    className="w-full py-3 text-left group cursor-pointer"
                   >
-                    <div className="text-sm font-medium text-slate-900">{p.name}</div>
-                    <div className="text-xs text-slate-500">{p.status}</div>
+                    <div className="text-[14px] font-bold group-hover:text-[#445ee9] transition-colors">
+                      {p.name}
+                    </div>
+                    <div className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-caption)] mt-0.5">
+                      {p.status}
+                    </div>
                   </button>
                 ))}
               </div>

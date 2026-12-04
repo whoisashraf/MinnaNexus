@@ -13,6 +13,7 @@ import {
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { PostItem } from '../types/ecosystem';
+import { EyebrowTag, PosterButton, PosterReveal } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 const POST_TYPES = [
@@ -53,6 +54,7 @@ export const ExchangeView: React.FC = () => {
   const [body, setBody] = useState('');
   const [tagsRaw, setTagsRaw] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [reportTarget, setReportTarget] = useState<PostItem | null>(null);
   const [reportReason, setReportReason] = useState('');
@@ -86,6 +88,7 @@ export const ExchangeView: React.FC = () => {
   const handlePublishPost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireSignIn()) return;
+    setFormError(null);
     setSubmitting(true);
     try {
       await apiFetch('/api/posts', {
@@ -106,16 +109,19 @@ export const ExchangeView: React.FC = () => {
       setTitle('');
       setBody('');
       setTagsRaw('');
-      showToast('Published to Idea Exchange');
+      showToast('Published to Exchange');
       await refreshEcosystem();
     } catch (err: any) {
-      showToast(err.message);
+      setFormError(err.message || 'Check your title and body length before publishing.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleReaction = async (postId: number, reactionType: 'upvote' | 'insightful' | 'bookmark') => {
+  const handleReaction = async (
+    postId: number,
+    reactionType: 'upvote' | 'insightful' | 'bookmark'
+  ) => {
     if (!requireSignIn()) return;
     try {
       await apiFetch(`/api/posts/${postId}/reactions`, {
@@ -138,7 +144,7 @@ export const ExchangeView: React.FC = () => {
       });
       setCommentText('');
       setReplyToId(null);
-      showToast('Reply added');
+      showToast('Reply posted');
       await refreshEcosystem();
     } catch (err: any) {
       showToast(err.message);
@@ -152,7 +158,7 @@ export const ExchangeView: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ neededSkills: post.tags }),
       });
-      showToast('Converted proposal into an active project');
+      showToast('Promoted to active project');
       await refreshEcosystem();
       setSelectedProjectId(proj.id);
       setActiveTab('projects');
@@ -175,42 +181,34 @@ export const ExchangeView: React.FC = () => {
       });
       setReportTarget(null);
       setReportReason('');
-      showToast('Report submitted for moderator review');
+      showToast('Report logged for moderators');
     } catch (err: any) {
       showToast(err.message);
     }
   };
 
-  const handleShare = async (post: PostItem) => {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(`${post.title} — MinnaNexus Exchange`);
-      showToast('Post title copied to clipboard');
-    }
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">
-              Idea Exchange &amp; Knowledge Commons
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Permanent, searchable discussions, technical questions, research threads, and proposals.
+    <div className="space-y-10">
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <EyebrowTag fill="white">Knowledge Commons</EyebrowTag>
+            <h1 className="poster-h2 text-[#25221c]">IDEA EXCHANGE</h1>
+            <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[58ch]">
+              Searchable technical questions, research threads, and project proposals that convert
+              directly into build teams.
             </p>
           </div>
-          <button
-            type="button"
+          <PosterButton
+            variant="primary"
             onClick={() => {
               if (requireSignIn()) setCreateOpen(true);
             }}
-            className="px-4 py-2.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            className="!h-[48px] !px-6"
           >
             <Plus className="w-4 h-4" />
-            <span>New Exchange Post</span>
-          </button>
+            <span>Publish Post</span>
+          </PosterButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -219,12 +217,12 @@ export const ExchangeView: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search discussions, tags, or technical questions..."
-            className="md:col-span-5 px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-teal-700"
+            className="poster-input md:col-span-5 px-4"
           />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="md:col-span-4 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+            className="poster-input md:col-span-4 px-3"
           >
             <option value="All">All Categories</option>
             {ecosystem.categories.map((cat) => (
@@ -233,7 +231,7 @@ export const ExchangeView: React.FC = () => {
               </option>
             ))}
           </select>
-          <div className="md:col-span-3 flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="md:col-span-3 flex items-center gap-1.5">
             {(
               [
                 { id: 'recent', label: 'Recent' },
@@ -245,8 +243,8 @@ export const ExchangeView: React.FC = () => {
                 key={s.id}
                 type="button"
                 onClick={() => setSortBy(s.id)}
-                className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md ${
-                  sortBy === s.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                className={`flex-1 h-[48px] rounded-[12px] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer ${
+                  sortBy === s.id ? 'bg-[#d5a236] text-[#25221c]' : 'bg-[#fefefe] text-[#25221c]'
                 }`}
               >
                 {s.label}
@@ -255,42 +253,34 @@ export const ExchangeView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1.5">
           {POST_TYPES.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
-                typeFilter === t ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              className={`h-[36px] px-3.5 rounded-[100px] border border-[#25221c] text-[11px] uppercase tracking-[0.05em] font-semibold cursor-pointer ${
+                typeFilter === t ? 'bg-[#1c1c1c] text-[#fefefe]' : 'bg-[#fefefe] text-[#25221c]'
               }`}
             >
               {t}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Posts Feed */}
-      <div className="space-y-4">
-        {filteredPosts.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
-            No exchange posts match your filters. Start a new discussion or clear filters.
-          </div>
-        ) : (
-          filteredPosts.map((post) => {
-            const isExpanded = expandedPostId === post.id;
-            const canConvert =
-              !post.convertedProjectId &&
-              (post.postType === 'Idea' || post.postType === 'Project Proposal') &&
-              ecosystem.viewer &&
-              (ecosystem.viewer.id === post.authorId || ecosystem.viewer.role === 'admin');
+      <div className="space-y-5">
+        {filteredPosts.map((post, idx) => {
+          const isExpanded = expandedPostId === post.id;
+          const canConvert =
+            !post.convertedProjectId &&
+            (post.postType === 'Idea' || post.postType === 'Project Proposal') &&
+            ecosystem.viewer &&
+            (ecosystem.viewer.id === post.authorId || ecosystem.viewer.role === 'admin');
 
-            return (
-              <article
-                key={post.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
-              >
+          return (
+            <PosterReveal key={post.id} delay={Math.min(idx * 0.04, 0.2)}>
+              <article className="border border-[var(--ink-border)] rounded-[12px] p-6 md:p-7 bg-[var(--bg-page)] space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <UserAvatar
@@ -299,49 +289,46 @@ export const ExchangeView: React.FC = () => {
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-medium text-slate-900 truncate">
+                      <div className="text-[13px] font-bold truncate">
                         {post.author?.fullName}{' '}
-                        <span className="text-slate-400 font-normal">
+                        <span className="font-normal text-[var(--ink-caption)]">
                           · {post.author?.department}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-500">
-                        <span className="font-medium text-teal-800">{post.postType}</span> ·{' '}
-                        {post.category}
+                      <div className="text-[11px] uppercase tracking-[0.06em] font-semibold">
+                        <span className="text-[#445ee9]">{post.postType}</span> ·{' '}
+                        <span className="text-[var(--ink-caption)]">{post.category}</span>
                         {post.community ? ` · ${post.community.name}` : ''}
                         {post.isDemo ? ' · Demo' : ''}
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
+                  <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)] shrink-0">
                     {new Date(post.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-display text-lg font-semibold text-slate-900">
-                    {post.title}
-                  </h2>
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  <h2 className="poster-statement">{post.title}</h2>
+                  <p className="text-[14px] md:text-[15px] text-[var(--ink-muted)] leading-[1.6] max-w-[65ch] whitespace-pre-line">
                     {post.body}
                   </p>
                   {post.tags.length > 0 && (
-                    <div className="text-xs text-slate-500 pt-1">
-                      Tags: {post.tags.join(' · ')}
+                    <div className="text-[11px] uppercase tracking-[0.08em] text-[#e85d4a] font-bold pt-1">
+                      {post.tags.join(' · ')}
                     </div>
                   )}
                 </div>
 
-                {/* Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--ink-divider)]">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleReaction(post.id, 'upvote')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border ${
+                      className={`h-[36px] px-3.5 rounded-[100px] border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                         post.viewerReactions.includes('upvote')
-                          ? 'border-teal-700 bg-teal-50 text-teal-800'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[#d5a236] text-[#25221c] border-[#25221c]'
+                          : 'border-[var(--ink-border)] hover:bg-[#eee1c0] hover:text-[#25221c]'
                       }`}
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -351,10 +338,10 @@ export const ExchangeView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleReaction(post.id, 'insightful')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border ${
+                      className={`h-[36px] px-3.5 rounded-[100px] border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                         post.viewerReactions.includes('insightful')
-                          ? 'border-teal-700 bg-teal-50 text-teal-800'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[#d5a236] text-[#25221c] border-[#25221c]'
+                          : 'border-[var(--ink-border)] hover:bg-[#eee1c0] hover:text-[#25221c]'
                       }`}
                     >
                       <Lightbulb className="w-3.5 h-3.5" />
@@ -364,7 +351,7 @@ export const ExchangeView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+                      className="h-[36px] px-4 rounded-[100px] border border-[var(--ink-border)] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#eee1c0] hover:text-[#25221c] cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span className="font-mono tabular-nums">{post.counts.comments}</span>
@@ -374,11 +361,11 @@ export const ExchangeView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleReaction(post.id, 'bookmark')}
-                      aria-label="Bookmark post"
-                      className={`p-1.5 rounded-lg border ${
+                      aria-label="Bookmark"
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer ${
                         post.viewerReactions.includes('bookmark')
-                          ? 'border-teal-700 bg-teal-50 text-teal-800'
-                          : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          ? 'bg-[#d5a236] text-[#25221c] border-[#25221c]'
+                          : 'border-[var(--ink-border)]'
                       }`}
                     >
                       <Bookmark className="w-3.5 h-3.5" />
@@ -386,9 +373,14 @@ export const ExchangeView: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => handleShare(post)}
-                      aria-label="Share post"
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      onClick={async () => {
+                        if (navigator.clipboard) {
+                          await navigator.clipboard.writeText(`${post.title} — MinnaNexus`);
+                          showToast('Post title copied');
+                        }
+                      }}
+                      aria-label="Share"
+                      className="w-9 h-9 rounded-full border border-[var(--ink-border)] flex items-center justify-center cursor-pointer"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                     </button>
@@ -402,63 +394,59 @@ export const ExchangeView: React.FC = () => {
                           setSelectedProjectId(post.convertedProjectId);
                           setActiveTab('projects');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium inline-flex items-center gap-1.5"
+                        className="h-[36px] px-4 rounded-[100px] bg-[#eee1c0] text-[#25221c] border border-[#25221c] text-[11px] uppercase font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <FolderGit2 className="w-3.5 h-3.5 text-teal-700" />
-                        <span>View Linked Project</span>
+                        <FolderGit2 className="w-3.5 h-3.5" />
+                        <span>View Project</span>
                       </button>
                     )}
-
                     {canConvert && (
                       <button
                         type="button"
                         onClick={() => handleConvertToProject(post)}
-                        className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center gap-1.5"
+                        className="h-[36px] px-4 rounded-[100px] bg-[#1c1c1c] text-[#fefefe] hover:bg-[#d5a236] hover:text-[#25221c] border border-[#25221c] text-[11px] uppercase font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <FolderGit2 className="w-3.5 h-3.5" />
                         <span>Convert to Project</span>
                       </button>
                     )}
-
                     <button
                       type="button"
                       onClick={() => {
                         if (requireSignIn()) setReportTarget(post);
                       }}
-                      aria-label="Report post"
-                      title="Report content"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-600"
+                      aria-label="Report"
+                      className="w-9 h-9 rounded-full border border-[var(--ink-border)] flex items-center justify-center text-[#e85d4a] cursor-pointer"
                     >
                       <Flag className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
-                {/* Threaded Comments */}
                 {isExpanded && (
-                  <div className="pt-4 border-t border-slate-200 space-y-4">
+                  <div className="pt-4 border-t border-[var(--ink-divider)] space-y-4">
                     <div className="space-y-3">
                       {post.comments.length === 0 ? (
-                        <p className="text-xs text-slate-500">
-                          No replies yet. Contribute your insight below.
+                        <p className="text-[13px] text-[var(--ink-caption)]">
+                          No replies yet. Add the first response below.
                         </p>
                       ) : (
                         post.comments.map((cm) => (
                           <div
                             key={cm.id}
                             className={`space-y-1 ${
-                              cm.parentCommentId ? 'ml-6 pl-4 border-l border-slate-200' : ''
+                              cm.parentCommentId
+                                ? 'ml-6 pl-4 border-l border-[var(--ink-border)]'
+                                : ''
                             }`}
                           >
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-semibold text-slate-900">
-                                {cm.author?.fullName || 'Member'}
-                              </span>
-                              <div className="flex items-center gap-3 text-slate-400">
+                            <div className="flex items-center justify-between text-[12px]">
+                              <span className="font-bold">{cm.author?.fullName || 'Member'}</span>
+                              <div className="flex items-center gap-3 text-[var(--ink-caption)]">
                                 <button
                                   type="button"
                                   onClick={() => setReplyToId(cm.id)}
-                                  className="hover:text-teal-700"
+                                  className="text-[#445ee9] font-semibold"
                                 >
                                   Reply
                                 </button>
@@ -467,7 +455,7 @@ export const ExchangeView: React.FC = () => {
                                 </span>
                               </div>
                             </div>
-                            <p className="text-xs text-slate-700 leading-relaxed">{cm.body}</p>
+                            <p className="text-[13px] text-[var(--ink-muted)]">{cm.body}</p>
                           </div>
                         ))
                       )}
@@ -475,10 +463,10 @@ export const ExchangeView: React.FC = () => {
 
                     <div className="space-y-2">
                       {replyToId && (
-                        <div className="flex items-center justify-between text-xs text-teal-800">
+                        <div className="flex items-center justify-between text-[12px] text-[#445ee9] font-semibold">
                           <span>Replying to thread comment</span>
                           <button type="button" onClick={() => setReplyToId(null)}>
-                            Cancel reply
+                            Cancel
                           </button>
                         </div>
                       )}
@@ -486,143 +474,122 @@ export const ExchangeView: React.FC = () => {
                         <input
                           value={commentText}
                           onChange={(e) => setCommentText(e.target.value)}
-                          placeholder="Add a technical reply or feedback..."
-                          className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-teal-700"
+                          placeholder="Write a reply..."
+                          className="poster-input flex-1 px-4"
                         />
-                        <button
-                          type="button"
+                        <PosterButton
+                          variant="primary"
+                          showArrow={false}
                           onClick={() => handleComment(post.id)}
-                          className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                          className="!h-[48px] !px-6"
                         >
                           Reply
-                        </button>
+                        </PosterButton>
                       </div>
                     </div>
                   </div>
                 )}
               </article>
-            );
-          })
-        )}
+            </PosterReveal>
+          );
+        })}
       </div>
 
-      {/* Create Post Modal */}
+      {/* Publish Post Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
           <form
             onSubmit={handlePublishPost}
-            className="bg-white border border-slate-200 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+            className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
+              formError ? 'animate-error-shake' : ''
+            }`}
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-slate-900">
-                Publish to Idea Exchange
-              </h2>
+              <h2 className="poster-statement">PUBLISH TO EXCHANGE</h2>
               <button type="button" onClick={() => setCreateOpen(false)}>
-                <X className="w-4 h-4 text-slate-500" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-
+            {formError && (
+              <div className="p-3 rounded-[12px] bg-[#e85d4a] text-[#fefefe] text-[12px] font-semibold">
+                {formError}
+              </div>
+            )}
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Post Type</label>
-                  <select
-                    value={postType}
-                    onChange={(e) => setPostType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
-                  >
-                    {POST_TYPES.filter((t) => t !== 'All').map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
-                  >
-                    {ecosystem.categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Associated Community (Optional)
-                </label>
                 <select
-                  value={communityId}
-                  onChange={(e) => setCommunityId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
+                  value={postType}
+                  onChange={(e) => setPostType(e.target.value)}
+                  className="poster-input w-full px-3"
                 >
-                  <option value="">General FUT Minna Ecosystem</option>
-                  {ecosystem.communities.map((c) => (
-                    <option key={c.id} value={c.id}>
+                  {POST_TYPES.filter((t) => t !== 'All').map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="poster-input w-full px-3"
+                >
+                  {ecosystem.categories.map((c) => (
+                    <option key={c.id} value={c.name}>
                       {c.name}
                     </option>
                   ))}
                 </select>
               </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Title</label>
-                <input
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Clear, searchable headline..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Content</label>
-                <textarea
-                  required
-                  rows={5}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Share context, technical details, research questions, or collaboration goals..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Tags (comma separated)
-                </label>
-                <input
-                  value={tagsRaw}
-                  onChange={(e) => setTagsRaw(e.target.value)}
-                  placeholder="e.g. TypeScript, PostgreSQL, Edge AI"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                />
-              </div>
+              <select
+                value={communityId}
+                onChange={(e) => setCommunityId(e.target.value)}
+                className="poster-input w-full px-3"
+              >
+                <option value="">General FUT Minna Ecosystem</option>
+                {ecosystem.communities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Headline (min 5 characters)"
+                className="poster-input w-full px-3"
+              />
+              <textarea
+                required
+                rows={5}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Write context, research findings, or collaboration requirements (min 15 characters)..."
+                className="poster-textarea w-full p-3"
+              />
+              <input
+                value={tagsRaw}
+                onChange={(e) => setTagsRaw(e.target.value)}
+                placeholder="Tags (comma separated)"
+                className="poster-input w-full px-3"
+              />
             </div>
-
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
               >
                 Cancel
               </button>
-              <button
+              <PosterButton
                 type="submit"
+                variant="primary"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+                className="!h-[44px] !px-6"
               >
                 {submitting ? 'Publishing...' : 'Publish'}
-              </button>
+              </PosterButton>
             </div>
           </form>
         </div>
@@ -630,43 +597,39 @@ export const ExchangeView: React.FC = () => {
 
       {/* Report Modal */}
       {reportTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/45 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
           <form
             onSubmit={handleReportSubmit}
-            className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Report Content
-              </h2>
+              <h2 className="poster-statement">REPORT CONTENT</h2>
               <button type="button" onClick={() => setReportTarget(null)}>
-                <X className="w-4 h-4 text-slate-500" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-600">
-              Reporting: <span className="font-medium text-slate-900">{reportTarget.title}</span>
-            </p>
+            <p className="text-[13px] font-medium">{reportTarget.title}</p>
             <textarea
               required
               rows={3}
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              placeholder="Explain why this content violates community guidelines or is spam..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+              placeholder="Explain why moderators should review this thread..."
+              className="poster-textarea w-full p-3"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium"
+                className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
+                className="h-[44px] px-6 rounded-[100px] bg-[#e85d4a] text-[#fefefe] border border-[#25221c] text-[12px] uppercase font-semibold"
               >
-                Submit Report
+                Send Report
               </button>
             </div>
           </form>

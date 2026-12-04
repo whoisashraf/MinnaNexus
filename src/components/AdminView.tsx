@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Plus, ShieldAlert, Trash2, XCircle } from 'lucide-react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { EyebrowTag, PosterButton, StickerBadge } from './PosterPrimitives';
 
 interface AdminOverview {
   users: Array<{
@@ -79,13 +80,11 @@ export const AdminView: React.FC = () => {
 
   if (ecosystem?.viewer?.role !== 'admin') {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-        <ShieldAlert className="w-8 h-8 text-slate-400 mx-auto" />
-        <h1 className="font-display text-lg font-semibold text-slate-900">
-          Platform Administrator Access Required
-        </h1>
-        <p className="text-xs text-slate-600">
-          This area is restricted to verified platform administrators.
+      <div className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-12 text-center space-y-3 max-w-xl mx-auto">
+        <ShieldAlert className="w-8 h-8 text-[#e85d4a] mx-auto" />
+        <h1 className="poster-statement text-[28px]">ADMINISTRATOR ACCESS REQUIRED</h1>
+        <p className="text-[14px] text-[#25221c]/80">
+          This workspace is restricted to verified platform administrators.
         </p>
       </div>
     );
@@ -93,76 +92,84 @@ export const AdminView: React.FC = () => {
 
   if (loading || !overview) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+      <div className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-10 text-center text-[14px]">
         Loading administration console...
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <div className="bg-white border border-slate-200 rounded-xl p-6">
-        <h1 className="font-display text-2xl font-bold text-slate-900">
-          Administration &amp; Verification
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Verify legitimate FUT Minna communities, moderate reported content, manage categories, and
-          inspect platform audit trails.
+    <div className="space-y-10">
+      {/* Header Poster Band */}
+      <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-2">
+        <EyebrowTag fill="white">Platform Governance</EyebrowTag>
+        <h1 className="poster-h2 text-[#25221c]">ADMINISTRATION</h1>
+        <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[60ch]">
+          Verify legitimate FUT Minna communities, resolve moderation reports, manage technology
+          categories, and inspect audit trails.
         </p>
-      </div>
+      </section>
 
       {/* Community Verification & Featured Queue */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <h2 className="font-display text-lg font-semibold text-slate-900">
-          Community Verification &amp; Featured Directory
-        </h2>
+      <section className="border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 md:p-8 space-y-5">
+        <div>
+          <span className="poster-eyebrow text-[#445ee9]">Verification Queue</span>
+          <h2 className="poster-statement text-[28px] mt-1">COMMUNITIES &amp; FEATURED SLOTS</h2>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-[13px]">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2.5 pr-4 font-semibold">Community</th>
-                <th className="py-2.5 pr-4 font-semibold">Category</th>
-                <th className="py-2.5 pr-4 font-semibold">Status</th>
-                <th className="py-2.5 pr-4 font-semibold">Featured</th>
-                <th className="py-2.5 text-right font-semibold">Actions</th>
+              <tr className="border-b border-[var(--ink-border)] text-[11px] uppercase tracking-[0.08em] text-[var(--ink-caption)]">
+                <th className="py-3 pr-4 font-bold">Community</th>
+                <th className="py-3 pr-4 font-bold">Category</th>
+                <th className="py-3 pr-4 font-bold">Status</th>
+                <th className="py-3 pr-4 font-bold">Featured</th>
+                <th className="py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--ink-divider)]">
               {overview.communities.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50">
-                  <td className="py-3 pr-4 font-medium text-slate-900">
-                    {c.name}
-                    {c.isDemo ? <span className="text-slate-400 ml-1.5">(Demo)</span> : null}
+                <tr key={c.id}>
+                  <td className="py-3.5 pr-4 font-bold">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>{c.name}</span>
+                      {c.isDemo && (
+                        <StickerBadge color="coral" rotate={0}>
+                          Demo
+                        </StickerBadge>
+                      )}
+                    </div>
                   </td>
-                  <td className="py-3 pr-4 text-slate-600">{c.category}</td>
-                  <td className="py-3 pr-4 capitalize font-medium">
+                  <td className="py-3.5 pr-4 text-[var(--ink-muted)]">{c.category}</td>
+                  <td className="py-3.5 pr-4 capitalize font-bold">
                     <span
-                      className={
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#25221c] text-[10px] uppercase tracking-[0.08em] ${
                         c.verificationStatus === 'verified'
-                          ? 'text-emerald-700'
+                          ? 'bg-[#d5a236] text-[#25221c]'
                           : c.verificationStatus === 'rejected'
-                            ? 'text-red-600'
-                            : 'text-amber-700'
-                      }
+                            ? 'bg-[#e85d4a] text-[#fefefe]'
+                            : 'bg-[#eee1c0] text-[#25221c]'
+                      }`}
                     >
                       {c.verificationStatus}
                     </span>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3.5 pr-4">
                     <button
                       type="button"
                       onClick={() => runAction('toggle_feature_community', c.id, !c.isFeatured)}
-                      className="text-teal-700 hover:underline font-medium"
+                      className="link-slide text-[11px] uppercase tracking-[0.08em] font-bold text-[#445ee9] cursor-pointer"
                     >
                       {c.isFeatured ? 'Featured' : 'Feature'}
                     </button>
                   </td>
-                  <td className="py-3 text-right space-x-2 whitespace-nowrap">
+                  <td className="py-3.5 text-right space-x-2 whitespace-nowrap">
                     {c.verificationStatus !== 'verified' && (
                       <button
                         type="button"
                         onClick={() => runAction('verify_community', c.id, 'verified')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-teal-700 text-white font-semibold"
+                        className="inline-flex items-center gap-1 h-[32px] px-3 rounded-[100px] bg-[#1c1c1c] text-[#fefefe] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold hover:bg-[#d5a236] hover:text-[#25221c] cursor-pointer transition-colors"
                       >
                         <CheckCircle2 className="w-3 h-3" />
                         <span>Verify</span>
@@ -172,7 +179,7 @@ export const AdminView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => runAction('verify_community', c.id, 'rejected')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 text-slate-700"
+                        className="inline-flex items-center gap-1 h-[32px] px-3 rounded-[100px] border border-[#25221c] bg-[#fefefe] text-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold hover:bg-[#eee1c0] cursor-pointer transition-colors"
                       >
                         <XCircle className="w-3 h-3" />
                         <span>Reject</span>
@@ -188,27 +195,29 @@ export const AdminView: React.FC = () => {
 
       {/* Moderation Reports & Categories */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-slate-900">
-            Reported Content Queue
-          </h2>
+        <section className="lg:col-span-7 border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 md:p-8 space-y-5">
+          <div>
+            <span className="poster-eyebrow text-[#e85d4a]">Trust &amp; Safety</span>
+            <h2 className="poster-statement text-[28px] mt-1">REPORTED CONTENT</h2>
+          </div>
+
           {overview.reports.length === 0 ? (
-            <p className="text-xs text-slate-500">No open moderation reports.</p>
+            <p className="text-[14px] text-[var(--ink-muted)]">No open moderation reports.</p>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-[var(--ink-divider)]">
               {overview.reports.map((r) => (
-                <div key={r.id} className="py-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-900 capitalize">
+                <div key={r.id} className="py-4 first:pt-0 last:pb-0 space-y-2.5">
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-bold uppercase tracking-[0.06em] text-[#e85d4a]">
                       {r.targetType} #{r.targetId} · {r.status}
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-[var(--ink-caption)]">
                       Reported by {r.reporter?.fullName || 'Member'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-700">{r.reason}</p>
+                  <p className="text-[14px] text-[var(--ink-muted)]">{r.reason}</p>
                   {r.status === 'open' && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
                       {r.targetType === 'post' && (
                         <button
                           type="button"
@@ -216,16 +225,16 @@ export const AdminView: React.FC = () => {
                             await runAction('delete_post', r.targetId);
                             await runAction('resolve_report', r.id, 'resolved');
                           }}
-                          className="px-2.5 py-1 rounded bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="h-[34px] px-3.5 rounded-[100px] bg-[#e85d4a] text-[#fefefe] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
-                          <span>Remove Post &amp; Resolve</span>
+                          <span>Remove &amp; Resolve</span>
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => runAction('resolve_report', r.id, 'dismissed')}
-                        className="px-2.5 py-1 rounded border border-slate-200 text-xs"
+                        className="h-[34px] px-3.5 rounded-[100px] border border-[var(--ink-border)] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer"
                       >
                         Dismiss
                       </button>
@@ -237,33 +246,35 @@ export const AdminView: React.FC = () => {
           )}
         </section>
 
-        <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-slate-900">
-            Technology Categories
-          </h2>
+        <section className="lg:col-span-5 bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-8 space-y-5">
+          <div>
+            <span className="poster-eyebrow text-[#445ee9]">Taxonomy</span>
+            <h2 className="poster-statement text-[28px] mt-1">TECH CATEGORIES</h2>
+          </div>
           <div className="flex gap-2">
             <input
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
               placeholder="New category name..."
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs"
+              className="poster-input flex-1 px-3.5 !h-[44px]"
             />
-            <button
-              type="button"
+            <PosterButton
+              variant="primary"
+              showArrow={false}
               onClick={async () => {
                 if (!newCategory.trim()) return;
                 await runAction('add_category', undefined, newCategory.trim());
                 setNewCategory('');
               }}
-              className="px-3 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold inline-flex items-center gap-1"
+              className="!h-[44px] !px-4"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>Add</span>
-            </button>
+            </PosterButton>
           </div>
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-[#25221c]/15 text-[13px]">
             {overview.categories.map((cat) => (
-              <div key={cat.id} className="py-2 text-slate-800 font-medium">
+              <div key={cat.id} className="py-2.5 font-bold">
                 {cat.name}
               </div>
             ))}
@@ -272,39 +283,49 @@ export const AdminView: React.FC = () => {
       </div>
 
       {/* User Management */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <h2 className="font-display text-lg font-semibold text-slate-900">User Management</h2>
+      <section className="border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 md:p-8 space-y-5">
+        <div>
+          <span className="poster-eyebrow text-[#445ee9]">Accounts</span>
+          <h2 className="poster-statement text-[28px] mt-1">USER MANAGEMENT</h2>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-[13px]">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2.5 pr-4 font-semibold">User</th>
-                <th className="py-2.5 pr-4 font-semibold">Department</th>
-                <th className="py-2.5 pr-4 font-semibold">Role</th>
-                <th className="py-2.5 pr-4 font-semibold">Account Status</th>
-                <th className="py-2.5 text-right font-semibold">Moderation</th>
+              <tr className="border-b border-[var(--ink-border)] text-[11px] uppercase tracking-[0.08em] text-[var(--ink-caption)]">
+                <th className="py-3 pr-4 font-bold">User</th>
+                <th className="py-3 pr-4 font-bold">Department</th>
+                <th className="py-3 pr-4 font-bold">Role</th>
+                <th className="py-3 pr-4 font-bold">Status</th>
+                <th className="py-3 text-right font-bold">Moderation</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--ink-divider)]">
               {overview.users.map((u) => (
                 <tr key={u.id}>
-                  <td className="py-3 pr-4">
-                    <div className="font-medium text-slate-900">{u.fullName}</div>
-                    <div className="text-slate-500">{u.email}</div>
+                  <td className="py-3.5 pr-4">
+                    <div className="font-bold">{u.fullName}</div>
+                    <div className="text-[11px] text-[var(--ink-caption)]">{u.email}</div>
                   </td>
-                  <td className="py-3 pr-4 text-slate-600">{u.department}</td>
-                  <td className="py-3 pr-4 capitalize text-slate-700">{u.role}</td>
-                  <td className="py-3 pr-4">
-                    <span className={u.isSuspended ? 'text-red-600 font-medium' : 'text-emerald-700'}>
+                  <td className="py-3.5 pr-4 text-[var(--ink-muted)]">{u.department}</td>
+                  <td className="py-3.5 pr-4 capitalize">{u.role.replace('_', ' ')}</td>
+                  <td className="py-3.5 pr-4">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#25221c] text-[10px] uppercase tracking-[0.08em] font-bold ${
+                        u.isSuspended
+                          ? 'bg-[#e85d4a] text-[#fefefe]'
+                          : 'bg-[#eee1c0] text-[#25221c]'
+                      }`}
+                    >
                       {u.isSuspended ? 'Suspended' : 'Active'}
                     </span>
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3.5 text-right">
                     {u.role !== 'admin' && (
                       <button
                         type="button"
                         onClick={() => runAction('toggle_suspend_user', u.id, !u.isSuspended)}
-                        className="px-2.5 py-1 rounded border border-slate-200 text-xs font-medium hover:bg-slate-50"
+                        className="h-[32px] px-3.5 rounded-[100px] border border-[var(--ink-border)] text-[11px] uppercase tracking-[0.06em] font-semibold hover:bg-[#d5a236] hover:text-[#25221c] cursor-pointer transition-colors"
                       >
                         {u.isSuspended ? 'Restore' : 'Suspend'}
                       </button>
@@ -318,18 +339,22 @@ export const AdminView: React.FC = () => {
       </section>
 
       {/* Audit Logs */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <h2 className="font-display text-lg font-semibold text-slate-900">
-          Administrative Audit Log
-        </h2>
-        <div className="divide-y divide-slate-100 text-xs">
+      <section className="border border-[var(--ink-border)] bg-[var(--bg-page)] rounded-[12px] p-6 md:p-8 space-y-4">
+        <div>
+          <span className="poster-eyebrow text-[#445ee9]">Traceability</span>
+          <h2 className="poster-statement text-[28px] mt-1">AUDIT LOG</h2>
+        </div>
+        <div className="divide-y divide-[var(--ink-divider)] text-[13px]">
           {overview.auditLogs.map((log) => (
-            <div key={log.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div
+              key={log.id}
+              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
               <div>
-                <span className="font-mono text-teal-800">{log.action}</span> ·{' '}
-                <span className="font-medium text-slate-900">{log.actorName}</span> — {log.details}
+                <span className="font-mono text-[12px] font-bold text-[#445ee9]">{log.action}</span>{' '}
+                · <span className="font-bold">{log.actorName}</span> — {log.details}
               </div>
-              <span className="font-mono tabular-nums text-slate-400 shrink-0">
+              <span className="font-mono tabular-nums text-[11px] text-[var(--ink-caption)] shrink-0">
                 {new Date(log.createdAt).toLocaleString()}
               </span>
             </div>
