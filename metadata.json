@@ -1,0 +1,6 @@
+{
+  "name": "MinnaNexus — FUT Minna Technology Ecosystem",
+  "description": "A unified digital technology ecosystem, community directory, project showcase, knowledge exchange, and collaboration graph for the Federal University of Technology, Minna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
