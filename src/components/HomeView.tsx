@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import {
@@ -158,9 +159,93 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. LOGO / COMMUNITY STRIP + SIGNATURE INTERACTIVE PULSE — White band (#fefefe) */}
+      {/* 2. BEGINNER QUICK-START + COMMUNITY STRIP + ECOSYSTEM PULSE — White band (#fefefe) */}
       <section className="bg-[var(--bg-page)] border-b border-[var(--ink-divider)] py-14 md:py-20">
-        <div className="max-w-[1200px] mx-auto px-6 space-y-12">
+        <div className="max-w-[1200px] mx-auto px-6 space-y-14">
+          {/* 3-Step Plain-Language Guide for First-Time Visitors */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="poster-eyebrow text-[#e85d4a]">New here?</span>
+                <h2 className="poster-statement text-[28px] mt-1">START IN 3 SIMPLE STEPS</h2>
+              </div>
+              <span className="text-[12px] text-[var(--ink-caption)]">
+                Pick any card below—no setup guide required.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+              {[
+                {
+                  num: '01',
+                  title: 'Set up your profile',
+                  desc: 'Add your department, what you know, and what you want to learn.',
+                  done: Boolean(ecosystem.viewer && (ecosystem.viewer.skills?.length ?? 0) > 0),
+                  action: () => setActiveTab('profile'),
+                  cta: ecosystem.viewer ? 'Edit profile' : 'Create profile',
+                  cols: 'md:col-span-4 bg-[#eee1c0] text-[#25221c]',
+                },
+                {
+                  num: '02',
+                  title: 'Join a tech group',
+                  desc: 'Browse campus clubs for AI, robotics, web, design, or cybersecurity.',
+                  done: ecosystem.communities.some(
+                    (c) => c.viewerMembership?.status === 'approved'
+                  ),
+                  action: () => setActiveTab('communities'),
+                  cta: 'Browse groups',
+                  cols: 'md:col-span-4 bg-[var(--bg-page)]',
+                },
+                {
+                  num: '03',
+                  title: 'Pick a project or ask',
+                  desc: 'Join an open student team or post a question in the Idea Exchange.',
+                  done: Boolean(
+                    ecosystem.viewer &&
+                      ecosystem.projects.some(
+                        (p) =>
+                          p.ownerId === ecosystem.viewer?.id ||
+                          p.contributors.some((c) => c.userId === ecosystem.viewer?.id)
+                      )
+                  ),
+                  action: () => setActiveTab('projects'),
+                  cta: 'See open projects',
+                  cols: 'md:col-span-4 bg-[#d5a236] text-[#25221c]',
+                },
+              ].map((step) => (
+                <motion.button
+                  key={step.num}
+                  type="button"
+                  whileHover={reduced ? undefined : { y: -3 }}
+                  whileTap={reduced ? undefined : { scale: 0.99 }}
+                  transition={{ duration: 0.18, ease: PLAYFUL_EASE }}
+                  onClick={step.action}
+                  className={`${step.cols} border border-[#25221c] rounded-[12px] p-5 text-left flex flex-col justify-between gap-4 cursor-pointer group`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[12px] font-bold tracking-[0.08em] opacity-70">
+                        STEP {step.num}
+                      </span>
+                      {step.done && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#445ee9]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Done</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-poster text-[24px] leading-[1.0]">{step.title}</div>
+                    <p className="text-[13px] opacity-80 leading-[1.5]">{step.desc}</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-current/15 text-[11px] uppercase tracking-[0.08em] font-bold">
+                    <span>{step.cta}</span>
+                    <ThinArrow />
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+
           <div className="space-y-6">
             <p className="poster-eyebrow text-center text-[var(--ink-caption)]">
               Active collectives &amp; technical circles on campus
@@ -191,7 +276,7 @@ export const HomeView: React.FC = () => {
           <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="space-y-2">
-                <span className="poster-eyebrow text-[#445ee9]">Live ecosystem matches</span>
+                <span className="poster-eyebrow text-[#445ee9]">Live recommendations</span>
                 <h2 className="poster-h2 text-[var(--ink)]">PICK YOUR ENTRY POINT</h2>
               </div>
 
@@ -209,13 +294,20 @@ export const HomeView: React.FC = () => {
                       key={mode.id}
                       type="button"
                       onClick={() => setPulseMode(mode.id)}
-                      className={`h-[44px] px-5 rounded-[100px] text-[12px] uppercase tracking-[0.08em] font-semibold border-[1.5px] transition-colors cursor-pointer ${
+                      className={`relative h-[44px] px-5 rounded-[100px] text-[12px] uppercase tracking-[0.08em] font-semibold border-[1.5px] transition-colors cursor-pointer overflow-hidden ${
                         active
-                          ? 'bg-[#d5a236] text-[#25221c] border-[#25221c]'
+                          ? 'text-[#25221c] border-[#25221c]'
                           : 'bg-transparent text-[var(--ink)] border-[var(--ink-border)] hover:bg-[#eee1c0] hover:text-[#25221c]'
                       }`}
                     >
-                      {mode.label}
+                      {active && (
+                        <motion.span
+                          layoutId="home-pulse-pill"
+                          transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+                          className="absolute inset-0 bg-[#d5a236] -z-0"
+                        />
+                      )}
+                      <span className="relative z-10">{mode.label}</span>
                     </button>
                   );
                 })}

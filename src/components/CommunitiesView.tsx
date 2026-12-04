@@ -8,10 +8,17 @@ import {
   Settings2,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { CommunityItem } from '../types/ecosystem';
-import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
+import {
+  EyebrowTag,
+  PLAYFUL_EASE,
+  PosterButton,
+  PosterReveal,
+  StickerBadge,
+} from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 export const CommunitiesView: React.FC = () => {
@@ -34,6 +41,7 @@ export const CommunitiesView: React.FC = () => {
   const [manageOpen, setManageOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const reduced = useReducedMotion();
 
   const [newName, setNewName] = useState('');
   const [newCategory, setNewCategory] = useState('AI & Machine Learning');
@@ -548,12 +556,22 @@ export const CommunitiesView: React.FC = () => {
         </div>
 
         {/* Partner Modal */}
-        {collabOpen && (
-          <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-            <form
-              onSubmit={handleProposeCollab}
-              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
+        <AnimatePresence>
+          {collabOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
             >
+              <motion.form
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+                onSubmit={handleProposeCollab}
+                className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
+              >
               <div className="flex items-center justify-between">
                 <h2 className="poster-statement">JOINT INITIATIVE</h2>
                 <button type="button" onClick={() => setCollabOpen(false)}>
@@ -616,17 +634,28 @@ export const CommunitiesView: React.FC = () => {
                   Create Partnership
                 </PosterButton>
               </div>
-            </form>
-          </div>
-        )}
+              </motion.form>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Manage Modal */}
-        {manageOpen && (
-          <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-            <form
-              onSubmit={handleSaveCommunity}
-              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+        <AnimatePresence>
+          {manageOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
             >
+              <motion.form
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+                onSubmit={handleSaveCommunity}
+                className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+              >
               <div className="flex items-center justify-between">
                 <h2 className="poster-statement">UPDATE COMMUNITY</h2>
                 <button type="button" onClick={() => setManageOpen(false)}>
@@ -693,9 +722,10 @@ export const CommunitiesView: React.FC = () => {
                   Save changes
                 </PosterButton>
               </div>
-            </form>
-          </div>
-        )}
+              </motion.form>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -752,18 +782,28 @@ export const CommunitiesView: React.FC = () => {
                 { id: 'joined', label: 'Joined' },
                 { id: 'pending', label: 'Pending' },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilterMode(tab.id)}
-                className={`h-[40px] px-3.5 rounded-[100px] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer ${
-                  filterMode === tab.id ? 'bg-[#d5a236] text-[#25221c]' : 'bg-[#fefefe] text-[#25221c]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = filterMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilterMode(tab.id)}
+                  className={`relative h-[40px] px-3.5 rounded-[100px] border border-[#25221c] text-[11px] uppercase tracking-[0.06em] font-semibold cursor-pointer overflow-hidden ${
+                    active ? 'text-[#25221c]' : 'bg-[#fefefe] text-[#25221c]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="comm-filter-pill"
+                      transition={{ duration: 0.22, ease: PLAYFUL_EASE }}
+                      className="absolute inset-0 bg-[#d5a236] -z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -827,14 +867,16 @@ export const CommunitiesView: React.FC = () => {
 
               <div className="px-6 py-4 border-t border-[var(--ink-divider)] flex items-center justify-between gap-3">
                 <span className="text-[11px] font-mono tabular-nums text-[var(--ink-caption)]">
-                  {comm.memberCount} members{comm.isDemo ? ' · Demo' : ''}
+                  {comm.memberCount} members ·{' '}
+                  {comm.requiresApproval ? 'Approval needed' : 'Open to join'}
+                  {comm.isDemo ? ' · Demo' : ''}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedCommunityId(comm.id)}
                   className="link-slide text-[12px] uppercase tracking-[0.08em] font-semibold cursor-pointer"
                 >
-                  Open workspace →
+                  Open group →
                 </button>
               </div>
             </div>
@@ -843,14 +885,24 @@ export const CommunitiesView: React.FC = () => {
       </div>
 
       {/* Register Community Modal */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateCommunity}
-            className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
-              formError ? 'animate-error-shake' : ''
-            }`}
+      <AnimatePresence>
+        {createOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
           >
+            <motion.form
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+              onSubmit={handleCreateCommunity}
+              className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
+                formError ? 'animate-error-shake' : ''
+              }`}
+            >
             <div className="flex items-center justify-between">
               <div>
                 <span className="poster-eyebrow text-[#e85d4a]">Directory Submission</span>
@@ -950,9 +1002,10 @@ export const CommunitiesView: React.FC = () => {
                 {submitting ? 'Saving...' : 'Publish Listing'}
               </PosterButton>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -133,28 +133,35 @@ export const EventsView: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTimeScope('upcoming')}
-              className={`h-[40px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer ${
-                timeScope === 'upcoming'
-                  ? 'bg-[#d5a236] text-[#25221c]'
-                  : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
-              }`}
-            >
-              Upcoming
-            </button>
-            <button
-              type="button"
-              onClick={() => setTimeScope('past')}
-              className={`h-[40px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer ${
-                timeScope === 'past'
-                  ? 'bg-[#d5a236] text-[#25221c]'
-                  : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
-              }`}
-            >
-              Previous Events
-            </button>
+            {(
+              [
+                { id: 'upcoming', label: 'Upcoming' },
+                { id: 'past', label: 'Previous Events' },
+              ] as const
+            ).map((tab) => {
+              const active = timeScope === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTimeScope(tab.id)}
+                  className={`relative h-[40px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer overflow-hidden ${
+                    active
+                      ? 'text-[#25221c]'
+                      : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="events-time-pill"
+                      transition={{ duration: 0.22, ease: PLAYFUL_EASE }}
+                      className="absolute inset-0 bg-[#d5a236] -z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <select

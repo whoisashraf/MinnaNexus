@@ -10,10 +10,11 @@ import {
   Share2,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { PostItem } from '../types/ecosystem';
-import { EyebrowTag, PosterButton, PosterReveal } from './PosterPrimitives';
+import { EyebrowTag, PLAYFUL_EASE, PosterButton, PosterReveal } from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 const POST_TYPES = [
@@ -58,6 +59,7 @@ export const ExchangeView: React.FC = () => {
 
   const [reportTarget, setReportTarget] = useState<PostItem | null>(null);
   const [reportReason, setReportReason] = useState('');
+  const reduced = useReducedMotion();
 
   const filteredPosts = useMemo(() => {
     if (!ecosystem) return [];
@@ -128,6 +130,13 @@ export const ExchangeView: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ reactionType }),
       });
+      showToast(
+        reactionType === 'bookmark'
+          ? 'Bookmark updated'
+          : reactionType === 'insightful'
+            ? 'Insightful mark updated'
+            : 'Vote recorded'
+      );
       await refreshEcosystem();
     } catch (err: any) {
       showToast(err.message);
@@ -423,72 +432,84 @@ export const ExchangeView: React.FC = () => {
                   </div>
                 </div>
 
-                {isExpanded && (
-                  <div className="pt-4 border-t border-[var(--ink-divider)] space-y-4">
-                    <div className="space-y-3">
-                      {post.comments.length === 0 ? (
-                        <p className="text-[13px] text-[var(--ink-caption)]">
-                          No replies yet. Add the first response below.
-                        </p>
-                      ) : (
-                        post.comments.map((cm) => (
-                          <div
-                            key={cm.id}
-                            className={`space-y-1 ${
-                              cm.parentCommentId
-                                ? 'ml-6 pl-4 border-l border-[var(--ink-border)]'
-                                : ''
-                            }`}
-                          >
-                            <div className="flex items-center justify-between text-[12px]">
-                              <span className="font-bold">{cm.author?.fullName || 'Member'}</span>
-                              <div className="flex items-center gap-3 text-[var(--ink-caption)]">
-                                <button
-                                  type="button"
-                                  onClick={() => setReplyToId(cm.id)}
-                                  className="text-[#445ee9] font-semibold"
-                                >
-                                  Reply
-                                </button>
-                                <span className="font-mono tabular-nums">
-                                  {new Date(cm.createdAt).toLocaleDateString()}
-                                </span>
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2, ease: PLAYFUL_EASE }}
+                      className="pt-4 border-t border-[var(--ink-divider)] space-y-4"
+                    >
+                      <div className="space-y-3">
+                        {post.comments.length === 0 ? (
+                          <p className="text-[13px] text-[var(--ink-caption)]">
+                            No replies yet. Add the first response below.
+                          </p>
+                        ) : (
+                          post.comments.map((cm) => (
+                            <div
+                              key={cm.id}
+                              className={`space-y-1 ${
+                                cm.parentCommentId
+                                  ? 'ml-6 pl-4 border-l border-[var(--ink-border)]'
+                                  : ''
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-[12px]">
+                                <span className="font-bold">{cm.author?.fullName || 'Member'}</span>
+                                <div className="flex items-center gap-3 text-[var(--ink-caption)]">
+                                  <button
+                                    type="button"
+                                    onClick={() => setReplyToId(cm.id)}
+                                    className="text-[#445ee9] font-semibold cursor-pointer"
+                                  >
+                                    Reply
+                                  </button>
+                                  <span className="font-mono tabular-nums">
+                                    {new Date(cm.createdAt).toLocaleDateString()}
+                                  </span>
+                                </div>
                               </div>
+                              <p className="text-[13px] text-[var(--ink-muted)]">{cm.body}</p>
                             </div>
-                            <p className="text-[13px] text-[var(--ink-muted)]">{cm.body}</p>
-                          </div>
-                        ))
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      {replyToId && (
-                        <div className="flex items-center justify-between text-[12px] text-[#445ee9] font-semibold">
-                          <span>Replying to thread comment</span>
-                          <button type="button" onClick={() => setReplyToId(null)}>
-                            Cancel
-                          </button>
-                        </div>
-                      )}
-                      <div className="flex gap-2">
-                        <input
-                          value={commentText}
-                          onChange={(e) => setCommentText(e.target.value)}
-                          placeholder="Write a reply..."
-                          className="poster-input flex-1 px-4"
-                        />
-                        <PosterButton
-                          variant="primary"
-                          showArrow={false}
-                          onClick={() => handleComment(post.id)}
-                          className="!h-[48px] !px-6"
-                        >
-                          Reply
-                        </PosterButton>
+                          ))
+                        )}
                       </div>
-                    </div>
-                  </div>
-                )}
+
+                      <div className="space-y-2">
+                        {replyToId && (
+                          <div className="flex items-center justify-between text-[12px] text-[#445ee9] font-semibold">
+                            <span>Replying to thread comment</span>
+                            <button
+                              type="button"
+                              onClick={() => setReplyToId(null)}
+                              className="cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          <input
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            placeholder="Write a reply..."
+                            className="poster-input flex-1 px-4"
+                          />
+                          <PosterButton
+                            variant="primary"
+                            showArrow={false}
+                            onClick={() => handleComment(post.id)}
+                            className="!h-[48px] !px-6"
+                          >
+                            Reply
+                          </PosterButton>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </article>
             </PosterReveal>
           );
@@ -496,14 +517,24 @@ export const ExchangeView: React.FC = () => {
       </div>
 
       {/* Publish Post Modal */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-          <form
-            onSubmit={handlePublishPost}
-            className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
-              formError ? 'animate-error-shake' : ''
-            }`}
+      <AnimatePresence>
+        {createOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
           >
+            <motion.form
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+              onSubmit={handlePublishPost}
+              className={`bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 ${
+                formError ? 'animate-error-shake' : ''
+              }`}
+            >
             <div className="flex items-center justify-between">
               <h2 className="poster-statement">PUBLISH TO EXCHANGE</h2>
               <button type="button" onClick={() => setCreateOpen(false)}>
@@ -591,50 +622,62 @@ export const ExchangeView: React.FC = () => {
                 {submitting ? 'Publishing...' : 'Publish'}
               </PosterButton>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Report Modal */}
-      {reportTarget && (
-        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleReportSubmit}
-            className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
+      <AnimatePresence>
+        {reportTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
           >
-            <div className="flex items-center justify-between">
-              <h2 className="poster-statement">REPORT CONTENT</h2>
-              <button type="button" onClick={() => setReportTarget(null)}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-[13px] font-medium">{reportTarget.title}</p>
-            <textarea
-              required
-              rows={3}
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              placeholder="Explain why moderators should review this thread..."
-              className="poster-textarea w-full p-3"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReportTarget(null)}
-                className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="h-[44px] px-6 rounded-[100px] bg-[#e85d4a] text-[#fefefe] border border-[#25221c] text-[12px] uppercase font-semibold"
-              >
-                Send Report
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <motion.form
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+              onSubmit={handleReportSubmit}
+              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-md w-full p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="poster-statement">REPORT CONTENT</h2>
+                <button type="button" onClick={() => setReportTarget(null)} className="cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-[13px] font-medium">{reportTarget.title}</p>
+              <textarea
+                required
+                rows={3}
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                placeholder="Explain why moderators should review this thread..."
+                className="poster-textarea w-full p-3"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReportTarget(null)}
+                  className="h-[44px] px-5 rounded-[100px] border border-[#25221c] text-[12px] uppercase font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-[44px] px-6 rounded-[100px] bg-[#e85d4a] text-[#fefefe] border border-[#25221c] text-[12px] uppercase font-semibold cursor-pointer"
+                >
+                  Send Report
+                </button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

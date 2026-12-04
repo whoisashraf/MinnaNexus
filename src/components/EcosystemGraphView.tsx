@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { Maximize2, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { GraphEdge, GraphNode } from '../types/ecosystem';
-import { EyebrowTag, PosterButton, StickerBadge } from './PosterPrimitives';
+import { EyebrowTag, PLAYFUL_EASE, PosterButton, StickerBadge } from './PosterPrimitives';
 
 interface SimNode extends GraphNode, d3.SimulationNodeDatum {
   x?: number;
@@ -42,6 +43,7 @@ export const EcosystemGraphView: React.FC = () => {
   const [kindFilter, setKindFilter] = useState<'all' | GraphNode['kind']>('all');
   const [search, setSearch] = useState('');
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
+  const reduced = useReducedMotion();
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomBehaviorRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -262,16 +264,16 @@ export const EcosystemGraphView: React.FC = () => {
       <section className="bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 md:p-10 space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <EyebrowTag fill="white">Relationship Map</EyebrowTag>
+            <EyebrowTag fill="white">Connection Map</EyebrowTag>
             <h1 className="poster-h2 text-[#25221c]">ECOSYSTEM GRAPH</h1>
             <p className="text-[14px] md:text-[15px] text-[#25221c]/80 max-w-[60ch]">
-              Live force-directed topology linking FUT Minna builders, communities, prototypes,
-              technical stacks, and shared research topics.
+              See how FUT Minna students, tech groups, projects, and skills connect. Drag any
+              circle to move it, scroll to zoom, or click a circle to inspect it.
             </p>
           </div>
           {graphData && (
             <div className="px-4 py-2 rounded-[100px] border border-[#25221c] bg-[#d5a236] text-[#25221c] text-[11px] font-mono tabular-nums font-bold uppercase tracking-[0.06em] shrink-0">
-              {graphData.nodes.length} entities · {graphData.edges.length} links
+              {graphData.nodes.length} items · {graphData.edges.length} links
             </div>
           )}
         </div>
@@ -283,7 +285,7 @@ export const EcosystemGraphView: React.FC = () => {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Highlight a community, person, or stack..."
+              placeholder="Find a person, group, or skill..."
               className="poster-input w-full pl-11 pr-4"
             />
           </div>
@@ -291,26 +293,36 @@ export const EcosystemGraphView: React.FC = () => {
             {(
               [
                 { id: 'all', label: 'All' },
-                { id: 'community', label: 'Communities' },
+                { id: 'community', label: 'Groups' },
                 { id: 'project', label: 'Projects' },
                 { id: 'person', label: 'People' },
-                { id: 'technology', label: 'Tech' },
+                { id: 'technology', label: 'Skills' },
                 { id: 'interest', label: 'Interests' },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setKindFilter(tab.id)}
-                className={`h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  kindFilter === tab.id
-                    ? 'bg-[#d5a236] text-[#25221c]'
-                    : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = kindFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setKindFilter(tab.id)}
+                  className={`relative h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer overflow-hidden ${
+                    active
+                      ? 'text-[#25221c]'
+                      : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="graph-kind-pill"
+                      transition={{ duration: 0.22, ease: PLAYFUL_EASE }}
+                      className="absolute inset-0 bg-[#d5a236] -z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -383,75 +395,92 @@ export const EcosystemGraphView: React.FC = () => {
 
         {/* Node Inspector */}
         <aside className="lg:col-span-4 bg-[#eee1c0] text-[#25221c] border border-[#25221c] rounded-[12px] p-6 flex flex-col justify-between">
-          {!selectedNode ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[#445ee9]">
-                <Maximize2 className="w-4 h-4" />
-                <span className="poster-eyebrow">Node Inspector</span>
-              </div>
-              <h2 className="poster-statement text-[28px]">RELATIONSHIP DETAILS</h2>
-              <p className="text-[14px] text-[#25221c]/80 leading-[1.6]">
-                Inspect verified affiliations across faculties, shared technical skills, and active
-                project collaborations.
-              </p>
-              <div className="pt-4 border-t border-[#25221c]/15 text-[11px] uppercase tracking-[0.08em] font-semibold text-[#25221c]/65">
-                {graphData ? `${graphData.nodes.length} indexed nodes` : 'Graph ready'}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-5 overflow-y-auto max-h-[540px]">
-              <div className="space-y-2 pb-4 border-b border-[#25221c]/20">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="poster-eyebrow text-[#445ee9]">{selectedNode.kind}</span>
-                  {selectedNode.verified && (
-                    <StickerBadge color="gold" rotate={-2}>
-                      Verified
-                    </StickerBadge>
-                  )}
-                  {selectedNode.isDemo && (
-                    <StickerBadge color="coral" rotate={2}>
-                      Demo
-                    </StickerBadge>
-                  )}
+          <AnimatePresence mode="wait">
+            {!selectedNode ? (
+              <motion.div
+                key="empty-inspector"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-4"
+              >
+                <div className="flex items-center gap-2 text-[#445ee9]">
+                  <Maximize2 className="w-4 h-4" />
+                  <span className="poster-eyebrow">Details Panel</span>
                 </div>
-                <h2 className="poster-statement text-[28px]">{selectedNode.label}</h2>
-                <p className="text-[13px] text-[#25221c]/80">{selectedNode.subtitle}</p>
-              </div>
+                <h2 className="poster-statement text-[28px]">CLICK ANY CIRCLE</h2>
+                <p className="text-[14px] text-[#25221c]/80 leading-[1.6]">
+                  Select a circle on the map to see who belongs to which tech group, which skills
+                  power a project, and jump straight to its page.
+                </p>
+                <div className="pt-4 border-t border-[#25221c]/15 text-[11px] uppercase tracking-[0.08em] font-semibold text-[#25221c]/65">
+                  {graphData ? `${graphData.nodes.length} indexed items` : 'Graph ready'}
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={selectedNode.id}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: PLAYFUL_EASE }}
+                className="space-y-5 overflow-y-auto max-h-[540px]"
+              >
+                <div className="space-y-2 pb-4 border-b border-[#25221c]/20">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="poster-eyebrow text-[#445ee9]">{selectedNode.kind}</span>
+                    {selectedNode.verified && (
+                      <StickerBadge color="gold" rotate={-2}>
+                        Verified
+                      </StickerBadge>
+                    )}
+                    {selectedNode.isDemo && (
+                      <StickerBadge color="coral" rotate={2}>
+                        Demo
+                      </StickerBadge>
+                    )}
+                  </div>
+                  <h2 className="poster-statement text-[28px]">{selectedNode.label}</h2>
+                  <p className="text-[13px] text-[#25221c]/80">{selectedNode.subtitle}</p>
+                </div>
 
-              {(selectedNode.kind === 'community' ||
-                selectedNode.kind === 'project' ||
-                selectedNode.kind === 'person') && (
-                <PosterButton
-                  variant="primary"
-                  onClick={() => navigateToNode(selectedNode)}
-                  className="w-full !h-[46px]"
-                >
-                  <span>Open {selectedNode.kind}</span>
-                </PosterButton>
-              )}
+                {(selectedNode.kind === 'community' ||
+                  selectedNode.kind === 'project' ||
+                  selectedNode.kind === 'person') && (
+                  <PosterButton
+                    variant="primary"
+                    onClick={() => navigateToNode(selectedNode)}
+                    className="w-full !h-[46px]"
+                  >
+                    <span>Open {selectedNode.kind}</span>
+                  </PosterButton>
+                )}
 
-              <div className="space-y-2">
-                <div className="poster-eyebrow text-[#25221c]/70">
-                  Connections ({selectedConnections.length})
+                <div className="space-y-2">
+                  <div className="poster-eyebrow text-[#25221c]/70">
+                    Connections ({selectedConnections.length})
+                  </div>
+                  <div className="divide-y divide-[#25221c]/15">
+                    {selectedConnections.map((conn, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedNode(conn.node)}
+                        className="w-full py-2.5 px-2 rounded-[8px] text-left hover:bg-[#fefefe] transition-colors cursor-pointer"
+                      >
+                        <div className="text-[10px] uppercase tracking-[0.1em] text-[#445ee9] font-bold">
+                          {conn.relationship} · {conn.node.kind}
+                        </div>
+                        <div className="text-[13px] font-bold text-[#25221c]">
+                          {conn.node.label}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="divide-y divide-[#25221c]/15">
-                  {selectedConnections.map((conn, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedNode(conn.node)}
-                      className="w-full py-2.5 px-2 rounded-[8px] text-left hover:bg-[#fefefe] transition-colors cursor-pointer"
-                    >
-                      <div className="text-[10px] uppercase tracking-[0.1em] text-[#445ee9] font-bold">
-                        {conn.relationship} · {conn.node.kind}
-                      </div>
-                      <div className="text-[13px] font-bold text-[#25221c]">{conn.node.label}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </aside>
       </div>
     </div>

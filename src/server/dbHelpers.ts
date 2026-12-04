@@ -658,12 +658,15 @@ export async function getEcosystemAnalytics() {
       db.select().from(eventRsvps),
     ]);
 
-    const communityDistribution = allCommunities.map((c) => ({
-      name: c.name,
-      category: c.category,
-      members: allMemberships.filter((m) => m.communityId === c.id).length,
-      verified: c.verificationStatus === 'verified',
-    }));
+    const communityDistribution = allCommunities
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        category: c.category,
+        members: allMemberships.filter((m) => m.communityId === c.id).length,
+        verified: c.verificationStatus === 'verified',
+      }))
+      .sort((a, b) => b.members - a.members);
 
     const categoryCounts = new Map<string, number>();
     for (const c of allCommunities) {
@@ -674,10 +677,51 @@ export async function getEcosystemAnalytics() {
     }
 
     const interestCounts = new Map<string, number>();
+    const deptCounts = new Map<string, number>();
+    const skillStats = new Map<
+      string,
+      { skill: string; knownBy: number; learningBy: number; neededByProjects: number }
+    >();
+
+    const ensureSkill = (raw: string) => {
+      const label = raw.trim();
+      const key = label.toLowerCase();
+      if (!skillStats.has(key)) {
+        skillStats.set(key, { skill: label, knownBy: 0, learningBy: 0, neededByProjects: 0 });
+      }
+      return skillStats.get(key)!;
+    };
+
     for (const u of allUsers) {
+      const dept = (u.department || 'General Computing').trim();
+      deptCounts.set(dept, (deptCounts.get(dept) ?? 0) + 1);
+
       for (const item of [...(u.interests ?? []), ...(u.learning ?? [])]) {
         interestCounts.set(item, (interestCounts.get(item) ?? 0) + 1);
       }
+      for (const s of u.skills ?? []) {
+        if (s.trim()) ensureSkill(s).knownBy += 1;
+      }
+      for (const l of u.learning ?? []) {
+        if (l.trim()) ensureSkill(l).learningBy += 1;
+      }
+    }
+
+    const pipelineCounts = new Map<string, number>();
+    for (const p of allProjects) {
+      const st = p.status || 'In Progress';
+      pipelineCounts.set(st, (pipelineCounts.get(st) ?? 0) + 1);
+      for (const reqSkill of p.neededSkills ?? []) {
+        if (reqSkill.trim()) ensureSkill(reqSkill).neededByProjects += 1;
+      }
+      for (const tech of p.technologies ?? []) {
+        if (tech.trim()) ensureSkill(tech);
+      }
+    }
+
+    const postTypeCounts = new Map<string, number>();
+    for (const post of allPosts) {
+      postTypeCounts.set(post.postType, (postTypeCounts.get(post.postType) ?? 0) + 1);
     }
 
     const activeDiscussions = allPosts
@@ -691,14 +735,27 @@ export async function getEcosystemAnalytics() {
       .sort((a, b) => b.commentCount - a.commentCount)
       .slice(0, 5);
 
+    const skillSupplyVsDemand = Array.from(skillStats.values())
+      .sort(
+        (a, b) =>
+          b.neededByProjects * 2 +
+          b.knownBy +
+          b.learningBy -
+          (a.neededByProjects * 2 + a.knownBy + a.learningBy)
+      )
+      .slice(0, 8);
+
     return {
       totals: {
         users: allUsers.length,
         activeCommunities: allCommunities.filter((c) => c.verificationStatus === 'verified').length,
         pendingCommunities: allCommunities.filter((c) => c.verificationStatus === 'pending').length,
         projects: allProjects.length,
+        openProjects: allProjects.filter((p) => p.seekingContributors).length,
         collaborationRequests: allProjCollabs.length,
+        acceptedCollaborations: allProjCollabs.filter((c) => c.status === 'accepted').length,
         discussions: allPosts.length,
+        totalComments: allComments.length,
         events: allEvents.length,
         eventRsvps: allRsvps.length,
       },
@@ -711,6 +768,16 @@ export async function getEcosystemAnalytics() {
         .sort((a, b) => b.count - a.count)
         .slice(0, 8),
       activeDiscussions,
+      departmentBreakdown: Array.from(deptCounts.entries())
+        .map(([department, builders]) => ({ department, builders }))
+        .sort((a, b) => b.builders - a.builders),
+      skillSupplyVsDemand,
+      projectPipeline: Array.from(pipelineCounts.entries())
+        .map(([status, count]) => ({ status, count }))
+        .sort((a, b) => b.count - a.count),
+      postActivityByType: Array.from(postTypeCounts.entries())
+        .map(([postType, count]) => ({ postType, count }))
+        .sort((a, b) => b.count - a.count),
     };
   } catch (error) {
     console.error('Database error in getEcosystemAnalytics:', error);

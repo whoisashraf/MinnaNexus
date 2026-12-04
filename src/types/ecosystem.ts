@@ -280,12 +280,16 @@ export interface AnalyticsData {
     activeCommunities: number;
     pendingCommunities: number;
     projects: number;
+    openProjects: number;
     collaborationRequests: number;
+    acceptedCollaborations: number;
     discussions: number;
+    totalComments: number;
     events: number;
     eventRsvps: number;
   };
   communityDistribution: Array<{
+    id: number;
     name: string;
     category: string;
     members: number;
@@ -299,5 +303,23 @@ export interface AnalyticsData {
     category: string;
     postType: string;
     commentCount: number;
+  }>;
+  departmentBreakdown: Array<{
+    department: string;
+    builders: number;
+  }>;
+  skillSupplyVsDemand: Array<{
+    skill: string;
+    knownBy: number;
+    learningBy: number;
+    neededByProjects: number;
+  }>;
+  projectPipeline: Array<{
+    status: string;
+    count: number;
+  }>;
+  postActivityByType: Array<{
+    postType: string;
+    count: number;
   }>;
 }

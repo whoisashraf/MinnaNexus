@@ -1,9 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ExternalLink, Plus, UserPlus, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { ProjectItem } from '../types/ecosystem';
-import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
+import {
+  EyebrowTag,
+  PLAYFUL_EASE,
+  PosterButton,
+  PosterReveal,
+  StickerBadge,
+} from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 export const ProjectsView: React.FC = () => {
@@ -39,6 +46,7 @@ export const ProjectsView: React.FC = () => {
 
   const [roleRequested, setRoleRequested] = useState('');
   const [pitch, setPitch] = useState('');
+  const reduced = useReducedMotion();
 
   const filteredProjects = useMemo(() => {
     if (!ecosystem) return [];
@@ -501,12 +509,22 @@ export const ProjectsView: React.FC = () => {
       </div>
 
       {/* Create Project Modal */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateProject}
-            className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+      <AnimatePresence>
+        {createOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
           >
+            <motion.form
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+              onSubmit={handleCreateProject}
+              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+            >
             <div className="flex items-center justify-between">
               <h2 className="poster-statement">SHOWCASE PROJECT</h2>
               <button type="button" onClick={() => setCreateOpen(false)}>
@@ -625,9 +643,10 @@ export const ProjectsView: React.FC = () => {
                 {submitting ? 'Publishing...' : 'Publish Project'}
               </PosterButton>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

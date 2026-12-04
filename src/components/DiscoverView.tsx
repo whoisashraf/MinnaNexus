@@ -1,12 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Search, UserCheck, UserPlus, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEcosystem } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { PublicUser } from '../types/ecosystem';
-import { EyebrowTag, PosterButton, PosterReveal, StickerBadge } from './PosterPrimitives';
+import {
+  EyebrowTag,
+  PLAYFUL_EASE,
+  PosterButton,
+  PosterReveal,
+  StickerBadge,
+} from './PosterPrimitives';
 import { UserAvatar } from './UserAvatar';
 
 type Scope = 'all' | 'people' | 'communities' | 'projects' | 'discussions' | 'events';
+const QUICK_SKILLS = ['Python', 'React', 'AI', 'Robotics', 'UI/UX', 'Cyber'];
 
 export const DiscoverView: React.FC = () => {
   const {
@@ -16,6 +24,8 @@ export const DiscoverView: React.FC = () => {
     setSelectedCommunityId,
     setSelectedProjectId,
     setActiveTab,
+    discoverQuery,
+    setDiscoverQuery,
     requireSignIn,
     refreshEcosystem,
     showToast,
@@ -26,6 +36,15 @@ export const DiscoverView: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [inspectedPerson, setInspectedPerson] = useState<PublicUser | null>(null);
   const [busyUserId, setBusyUserId] = useState<number | null>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (discoverQuery) {
+      setQuery(discoverQuery);
+      setScope('all');
+      setDiscoverQuery('');
+    }
+  }, [discoverQuery, setDiscoverQuery]);
 
   useEffect(() => {
     if (selectedPersonId && ecosystem) {
@@ -192,21 +211,52 @@ export const DiscoverView: React.FC = () => {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="uppercase tracking-[0.08em] font-bold text-[#25221c]/65 mr-1">
+            Quick topics:
+          </span>
+          {QUICK_SKILLS.map((skill) => {
+            const active = query.toLowerCase() === skill.toLowerCase();
+            return (
+              <button
+                key={skill}
+                type="button"
+                onClick={() => setQuery(active ? '' : skill)}
+                className={`px-3 py-1 rounded-full border border-[#25221c] font-semibold cursor-pointer transition-colors ${
+                  active ? 'bg-[#445ee9] text-[#fefefe]' : 'bg-[#fefefe] text-[#25221c] hover:bg-[#d5a236]'
+                }`}
+              >
+                {skill}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          {scopes.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setScope(s.id)}
-              className={`h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer ${
-                scope === s.id
-                  ? 'bg-[#d5a236] text-[#25221c]'
-                  : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+          {scopes.map((s) => {
+            const active = scope === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setScope(s.id)}
+                className={`relative h-[40px] px-4 rounded-[100px] border border-[#25221c] text-[12px] uppercase tracking-[0.06em] font-semibold transition-colors cursor-pointer overflow-hidden ${
+                  active
+                    ? 'text-[#25221c]'
+                    : 'bg-[#fefefe] text-[#25221c] hover:bg-[#1c1c1c] hover:text-[#fefefe]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="discover-scope-pill"
+                    transition={{ duration: 0.22, ease: PLAYFUL_EASE }}
+                    className="absolute inset-0 bg-[#d5a236] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{s.label}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -460,9 +510,23 @@ export const DiscoverView: React.FC = () => {
       )}
 
       {/* Inspected Person Modal */}
-      {inspectedPerson && (
-        <div className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4">
-          <div className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-5">
+      <AnimatePresence>
+        {inspectedPerson && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setInspectedPerson(null)}
+            className="fixed inset-0 z-50 bg-[#25221c]/65 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: PLAYFUL_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#eee1c0] text-[#25221c] border-[1.5px] border-[#25221c] rounded-[12px] max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-5"
+            >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <UserAvatar
@@ -578,9 +642,10 @@ export const DiscoverView: React.FC = () => {
                 Connect
               </PosterButton>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
